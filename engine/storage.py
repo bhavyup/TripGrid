@@ -112,7 +112,7 @@ def _iter_v2(pf, path, columns: list[str], batch_rows: int,
     base_us = None
     if any(c in ("pickup_datetime", "dropoff_datetime") for c in columns):
         m = month or month_from_path(path)
-        base_us = int(np.datetime64(f"{m}-01", "us").astype(np.int64))
+        base_us = int(np.datetime64(f"{m}-01", "us").view(np.int64))
     for batch in pf.iter_batches(batch_size=batch_rows, columns=read):
         raw = {
             name: batch.column(i).to_numpy(zero_copy_only=False)
@@ -128,17 +128,17 @@ def _iter_v2(pf, path, columns: list[str], batch_rows: int,
                         base_us + raw["pickup_off_s"].astype(np.int64) * 1_000_000
                     )
                 if c == "pickup_datetime":
-                    out[c] = pickup_us.astype("datetime64[us]")
+                    out[c] = pickup_us.view("datetime64[us]")
                 else:
                     drop_us = pickup_us + raw["dur_s"].astype(np.int64) * 1_000_000
-                    out[c] = drop_us.astype("datetime64[us]")
+                    out[c] = drop_us.view("datetime64[us]")
                 continue
             stored, kind = _V2_MAP[c]
             arr = raw[stored]
             if kind == "id":
-                out[c] = arr.astype(np.int64)
+                out[c] = arr.astype(np.int64, copy=False)
             elif kind == "pax":
-                out[c] = arr.astype(np.float64)
+                out[c] = arr.astype(np.float64, copy=False)
             else:  # scaled: int32 cents / hundredths -> float64 units
-                out[c] = arr.astype(np.float64) / 100.0
+                out[c] = arr.astype(np.float64, copy=False) / 100.0
         yield n, out

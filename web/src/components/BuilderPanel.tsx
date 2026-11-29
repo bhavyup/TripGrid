@@ -836,21 +836,6 @@ export default function BuilderPanel({
                     onClick={() => setSchedSubTab("clock")}
                   >
                     {schedSwitchLetters(SCHED_SWITCH_TEXTS.clock, "clock")}
-                    {weekdaysVal.length + hoursVal.length > 0 && (
-                      <span
-                        className="sched-switch-count"
-                        style={{
-                          transitionDelay: `${schedSwitchLetterDelay(
-                            "left",
-                            schedSwitchKind("clock"),
-                            SCHED_SWITCH_TEXTS.clock.length - 1,
-                            SCHED_SWITCH_TEXTS.clock.length,
-                          )}ms`,
-                        }}
-                      >
-                        ({weekdaysVal.length + hoursVal.length})
-                      </span>
-                    )}
                   </button>
                   <span className="sched-switch-slash" aria-hidden="true">/</span>
                   <button
@@ -1108,8 +1093,7 @@ export default function BuilderPanel({
                       )
                     }
                   >
-                    <span className="analog-state on-label" aria-hidden="true">ON</span>
-                    <span className="analog-state off-label" aria-hidden="true">OFF</span>
+                    {draft.filters["sane_only"] === true ? (<span className="analog-state on-label" aria-hidden="true">ON</span>) : (<span className="analog-state off-label" aria-hidden="true">OFF</span>)}
                     <span className="analog-knob" aria-hidden="true" />
                   </button>
                 </div>

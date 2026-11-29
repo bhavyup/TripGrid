@@ -294,35 +294,26 @@ def _run_composer(job: Job, pool, progress) -> dict:
     return {"result": result, "stats": norm}
 
 
-# Four of the presets ARE the original four questions, re-expressed
-# as recipes. When one of them runs over exactly one calendar year,
-# the run is the same question over the same data the Evidence
-# section races — so it counts as that question's live run, with
-# the composer's own measured stats. Anything else (other ranges,
-# other presets, audits, hand-built recipes) is not recorded: the
-# Live view only ever shows like-for-like runs.
-LEGACY_OF_PRESET = {
-    "zone_month_trips": "q1",
-    "airport_payments": "q2",
-    "friday_manhattan": "q3",
-    "fare_percentiles": "q4",
-}
-
-
+# Live runs are recorded per preset: when a preset runs, its
+# measured stats land in STATE["live"] keyed by (start year,
+# preset name), so the Evidence Live view can show the most recent
+# real run for every preset. The old rule (only the four legacy
+# questions, only over exactly one calendar year) meant seven of
+# the eleven presets could never appear in Live at all — running
+# preset 1 changed nothing. A preset's live run is compared against
+# its own cold benchmark, whatever range it ran over.
 def _record_live_from_preset(job: Job, payload: dict) -> None:
-    query = LEGACY_OF_PRESET.get(job.preset or "")
-    if query is None:
+    preset = job.preset or ""
+    if not preset:
         return
     spec_out = (payload.get("result") or {}).get("spec") or {}
     rng = spec_out.get("range") or []
     if len(rng) != 2:
         return
     start, end = rng
-    if start[5:] != "01" or end[5:] != "12" or start[:4] != end[:4]:
-        return  # not exactly one calendar year — not like-for-like
     year = int(start[:4])
     stats = payload["stats"]
-    key = (year, query)
+    key = (year, preset)
     prev = STATE["live"].get(key)
     STATE["live"][key] = {
         "wall_seconds": stats["wall_seconds"],
@@ -759,6 +750,16 @@ def benchmarks():
         if path.exists():
             out[str(year)] = json.loads(path.read_text(encoding="utf-8"))
     return out
+
+@app.get("/api/presets/cold")
+def presets_cold():
+    """Cold runs for all 11 presets, measured by bench.preset_cold
+    (one fresh process per preset, over each preset's default range).
+    Returns {} until the file exists."""
+    path = REPO_ROOT / "bench" / "results" / "presets_cold.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 @app.get("/api/live")

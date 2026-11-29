@@ -123,7 +123,7 @@ from engine import planner, zones
 PAYMENT_TYPES = 8  # payment_type values are 0..6 in practice
 FRIDAY = 4  # in kernels.weekday_of numbering (Monday=0)
 EVENING_START, EVENING_END = 17, 23  # 17:00 .. 23:59
-POOL_BATCH_ROWS = 262_144  # pool workers take bigger bites: fewer per-batch overheads
+POOL_BATCH_ROWS = 262_144  # 256K rows per batch: 1M measured faster but crossed the 2048MB ceiling on city_speed (2160MB); 256K keeps ~550MB headroom (2026-11-29)
 # Workers are THREADS, not processes (changed after the process pool
 # measured 1.4-1.8 GB peak: eight Python+PyArrow runtimes duplicated
 # in RAM). The heavy work — Parquet decode/decompression in PyArrow's

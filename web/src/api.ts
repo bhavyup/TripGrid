@@ -133,6 +133,36 @@ export interface LiveRun {
   last_run_at: string;
 }
 
+/** One engine's cold run for one preset, as served by
+ * /api/presets/cold — measured by bench.preset_cold3, one fresh
+ * process per engine per preset. */
+export interface PresetEngineRun {
+  wall_seconds: number;
+  peak_rss_mb: number;
+  rows_scanned: number;
+  partitions_selected: number;
+  rows_out: number;
+  checksum?: string;
+  status?: string;
+  error?: string;
+}
+
+/** One preset's cold data: all three engines over the same files,
+ * plus the correctness gate (each engine's answer vs DuckDB's). */
+export interface PresetColdEntry {
+  title: string;
+  kind: string;
+  range: [string, string] | "all";
+  engines: Record<string, PresetEngineRun>;
+  gate_vs_duckdb?: Record<string, boolean>;
+}
+
+export interface PresetsCold {
+  generated_at: string;
+  archive: { months: number; total_rows: number };
+  presets: Record<string, PresetColdEntry>;
+}
+
 /* ---------------- TripGrid 2.0: recipes ---------------- */
 
 export interface SpecDict {
@@ -226,6 +256,7 @@ export const fetchBenchmarks = () =>
   getJson<Record<string, BenchSuite>>("/api/benchmarks");
 export const fetchLive = () =>
   getJson<Record<string, Record<string, LiveRun>>>("/api/live");
+export const fetchPresetsCold = () => getJson<PresetsCold>("/api/presets/cold");
 export const fetchPlan = (query: string, year: number) =>
   getJson<Plan>(`/api/plan?query=${query}&year=${year}`);
 export const fetchPresets = () => getJson<PresetInfo[]>("/api/presets");

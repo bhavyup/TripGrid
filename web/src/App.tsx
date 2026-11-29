@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  fetchBenchmarks,
   fetchBuilder,
   fetchLive,
   fetchMeta,
+  fetchPresetsCold,
   fetchPresets,
   fetchZones,
   runPreset,
   runSpec,
   validateSpec,
-  type BenchSuite,
   type BuilderCatalogue,
   type LiveRun,
+  type PresetsCold,
   type Meta,
   type PresetInfo,
   type SpecDict,
@@ -32,7 +32,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 export default function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [zones, setZones] = useState<ZoneMap>({});
-  const [suites, setSuites] = useState<Record<string, BenchSuite>>({});
+  const [presetsCold, setPresetsCold] = useState<PresetsCold | null>(null);
   const [live, setLive] = useState<Record<string, Record<string, LiveRun>>>({});
   const [presets, setPresets] = useState<PresetInfo[]>([]);
   const [catalogue, setCatalogue] = useState<BuilderCatalogue | null>(null);
@@ -64,7 +64,7 @@ export default function App() {
   useEffect(() => {
     fetchMeta().then(setMeta).catch(() => undefined);
     fetchZones().then(setZones).catch(() => undefined);
-    fetchBenchmarks().then(setSuites).catch(() => undefined);
+    fetchPresetsCold().then(setPresetsCold).catch(() => undefined);
     fetchPresets().then(setPresets).catch(() => undefined);
     fetchBuilder().then(setCatalogue).catch(() => undefined);
     refreshLive();
@@ -233,7 +233,7 @@ export default function App() {
         </p>
         <div className="hero-grid">
           <h1 className="display">
-            Half a billion
+            1.86 <span className="amber">billion</span>
             <br />
             trips.
             <br />
@@ -246,8 +246,8 @@ export default function App() {
           <aside className="hero-side">
             <span className="label">What this is</span>
             <p>
-              TripGrid answers questions over <strong>half a billion taxi trips</strong> —
-              every yellow-cab ride the city has published since 2017 — while never
+              TripGrid answers questions over <strong>1.86 billion taxi trips</strong> —
+              every yellow-cab ride the city has published since 2009 — while never
               holding more than <strong>2 GB in memory</strong>, a ceiling a standard
               engine breaks on the hardest question. Every answer is{" "}
               <strong>checked against DuckDB</strong> before it is believed, and where
@@ -325,7 +325,7 @@ export default function App() {
           <div className="rule" />
           <span className="tail">TripGrid vs DuckDB vs pandas — same files, same machine</span>
         </div>
-        <Benchmarks suites={suites} live={live} onShowLive={refreshLive} />
+        <Benchmarks presetsCold={presetsCold} live={live} onShowLive={refreshLive} />
       </section>
 
       {/* ---------- method ---------- */}

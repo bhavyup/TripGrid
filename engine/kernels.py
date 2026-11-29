@@ -16,22 +16,39 @@ from __future__ import annotations
 import numpy as np
 
 
+def _micros_since_epoch(datetimes: np.ndarray) -> np.ndarray:
+    """Raw int64 microseconds since the epoch, zero-copy.
+
+    The storage layer produces datetime64[us], whose backing store
+    already IS int64 microseconds — a .view, no allocation, no
+    copy. Any other unit falls back to a converting astype (rare).
+    """
+    if np.datetime_data(datetimes.dtype)[0] == "us":
+        return datetimes.view("int64")
+    return datetimes.astype("datetime64[us]").view("int64")
+
+
+# Microseconds per day / hour, for the view-based conversions below.
+_US_PER_DAY = 86_400_000_000
+_US_PER_HOUR = 3_600_000_000
+
+
 def composite_key(high: np.ndarray, low: np.ndarray, low_range: int) -> np.ndarray:
     """Combine two int key columns into one int64 key: high * low_range + low."""
-    low = low.astype(np.int64)
+    low = low.astype(np.int64, copy=False)
     if low.size and (low.min() < 0 or low.max() >= low_range):
         raise ValueError(f"low key out of range [0, {low_range})")
-    return high.astype(np.int64) * low_range + low
+    return high.astype(np.int64, copy=False) * low_range + low
 
 
 def group_count(keys: np.ndarray, size: int) -> np.ndarray:
     """Count rows per key value. Result[i] = number of rows with key == i."""
-    return np.bincount(keys, minlength=size).astype(np.int64)
+    return np.bincount(keys, minlength=size).astype(np.int64, copy=False)
 
 
 def group_sum(keys: np.ndarray, values: np.ndarray, size: int) -> np.ndarray:
     """Sum `values` per key value, in one linear pass."""
-    return np.bincount(keys, weights=values.astype(np.float64), minlength=size)
+    return np.bincount(keys, weights=values.astype(np.float64, copy=False), minlength=size)
 
 
 def group_mean(keys: np.ndarray, values: np.ndarray, size: int) -> np.ndarray:
@@ -48,14 +65,16 @@ def weekday_of(datetimes: np.ndarray) -> np.ndarray:
 
     Pure arithmetic on the day count: the Unix epoch (1970-01-01)
     was a Thursday, which is 3 in Monday-first numbering, hence +3.
+    The day count is a floor division of the microsecond view, which
+    matches .astype("datetime64[D]") exactly (both floor).
     """
-    days = datetimes.astype("datetime64[D]").astype(np.int64)
+    days = _micros_since_epoch(datetimes) // _US_PER_DAY
     return (days + 3) % 7
 
 
 def hour_of(datetimes: np.ndarray) -> np.ndarray:
     """Hour of day (0..23) for naive datetimes, from the hour count."""
-    return (datetimes.astype("datetime64[h]").astype(np.int64) % 24).astype(np.int64)
+    return _micros_since_epoch(datetimes) // _US_PER_HOUR % 24
 
 
 def weekday_and_hour(datetimes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -66,7 +85,7 @@ def weekday_and_hour(datetimes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     count (days = hours // 24). Same answers, a fraction of the
     passes — it matters at 36M rows.
     """
-    hours = datetimes.astype("datetime64[h]").astype(np.int64)
+    hours = _micros_since_epoch(datetimes) // _US_PER_HOUR
     days = hours // 24
     return (days + 3) % 7, hours - days * 24
 
@@ -97,7 +116,7 @@ def select_kth_int64(values: np.ndarray, k: int) -> int:
     """
     if not 0 <= k < values.size:
         raise ValueError(f"k={k} out of range for size {values.size}")
-    arr = (values.astype(np.int64) ^ np.iinfo(np.int64).min).view(np.uint64).copy()
+    arr = (values.astype(np.int64, copy=False) ^ np.iinfo(np.int64).min).view(np.uint64).copy()
     for shift in range(56, -1, -8):
         byte = ((arr >> shift) & 0xFF).astype(np.int64)
         counts = np.bincount(byte, minlength=256)

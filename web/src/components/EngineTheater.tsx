@@ -122,15 +122,6 @@ export default function EngineTheater({
         ? 0
         : choreography?.analogPct ?? progress;
 
-  const scanPct =
-    phase === "done"
-      ? 1
-      : phase === "ready"
-        ? 0
-        : choreography
-          ? choreography.scanPct
-          : progress;
-
   const digitalPct =
     phase === "done"
       ? 1
@@ -162,13 +153,17 @@ export default function EngineTheater({
                 ? 2
                 : 3;
 
-  const scannedCount = Math.round(scanPct * selectedMonths.length);
+  // The month matrix follows the raw file fraction, exactly like the
+  // pen trace above — never the choreography's scanPct, whose Act II
+  // window stays at zero until 18% of the files are done, which left
+  // the matrix sitting on the first month for the first ~16 s of a
+  // full-archive run while the engine was already a quarter done.
+  const scannedCount = Math.round(rawProgress * selectedMonths.length);
   const headWidth = Math.max(2, Math.min(6, Math.ceil(selectedMonths.length * 0.08)));
 
-  const displayDone =
-    phase === "scanning" && choreography
-      ? Math.max(filesDone, Math.round(scanPct * (filesTotal || selectedMonths.length)))
-      : filesDone;
+  // The file count readout follows the real files done, never a
+  // choreography blend that lags at the start.
+  const displayDone = filesDone;
   const displayTotal = filesTotal || selectedMonths.length;
 
   // The matrix -> answer swap glides; reduced-motion users get
@@ -274,10 +269,7 @@ export default function EngineTheater({
       ? 0
       : phase === "done"
         ? targetRowsEst
-        : Math.round(
-            targetRowsEst *
-              Math.min(1, scanPct * 0.55 + digitalPct * 0.45),
-          );
+        : Math.round(targetRowsEst * rawProgress);
 
   // The two readouts, rendered at two sites: under the month matrix
   // until the run lands, and under the map once it does. One definition,

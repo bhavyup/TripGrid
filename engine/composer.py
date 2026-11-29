@@ -119,12 +119,18 @@ def _int_set(values) -> np.ndarray | None:
 
 def _durations_s(cols: dict) -> np.ndarray:
     delta = cols["dropoff_datetime"] - cols["pickup_datetime"]
+    # timedelta64 -> seconds. The storage layer produces [us]
+    # datetimes, so the delta is [us] and floor division by 1e6
+    # matches the old .astype("timedelta64[s]") exactly -- verified
+    # on negative durations, both floor rather than truncate.
+    if np.datetime_data(delta.dtype)[0] == "us":
+        return delta.view("int64") // 1_000_000
     return delta.astype("timedelta64[s]").astype(np.int64)
 
 
 def _sane_mask(cols: dict) -> np.ndarray:
     dur = _durations_s(cols)
-    dist = cols["trip_distance"].astype(np.float64)
+    dist = cols["trip_distance"].astype(np.float64, copy=False)
     return (
         (dur >= SANE_DUR_MIN_S)
         & (dur <= SANE_DUR_MAX_S)
@@ -151,11 +157,20 @@ def _batch_mask(cols: dict, plan: _Plan, derived: dict) -> np.ndarray | None:
     if plan.f_do_zones is not None:
         keep(np.isin(cols["do_location_id"], plan.f_do_zones))
     if plan.f_hours is not None or plan.f_weekdays is not None:
-        wd, hr = kernels.weekday_and_hour(cols["pickup_datetime"])
-        derived["weekday"], derived["hour"] = wd, hr
-        if plan.f_hours is not None:
+        # Lazy: only compute the dimension the filter needs. The
+        # fused kernel runs only when both are asked for.
+        if plan.f_hours is not None and plan.f_weekdays is not None:
+            wd, hr = kernels.weekday_and_hour(cols["pickup_datetime"])
+            derived["weekday"], derived["hour"] = wd, hr
             keep(np.isin(hr, plan.f_hours))
-        if plan.f_weekdays is not None:
+            keep(np.isin(wd, plan.f_weekdays))
+        elif plan.f_hours is not None:
+            hr = kernels.hour_of(cols["pickup_datetime"])
+            derived["hour"] = hr
+            keep(np.isin(hr, plan.f_hours))
+        else:
+            wd = kernels.weekday_of(cols["pickup_datetime"])
+            derived["weekday"] = wd
             keep(np.isin(wd, plan.f_weekdays))
     if plan.f_payments is not None:
         keep(np.isin(cols["payment_type"], plan.f_payments))
@@ -183,7 +198,8 @@ def _batch_mask(cols: dict, plan: _Plan, derived: dict) -> np.ndarray | None:
 
 
 def _dim_codes(dim: str, cols: dict, derived: dict, plan: _Plan,
-               month_str: str, pu_borough_label: str, n: int) -> np.ndarray:
+               month_str: str, pu_borough_label: str, n: int,
+               mask: np.ndarray | None = None) -> np.ndarray:
     """One dimension's codes for the (already masked) rows."""
     spec = plan.spec
     if dim == "year":
@@ -196,18 +212,18 @@ def _dim_codes(dim: str, cols: dict, derived: dict, plan: _Plan,
         return np.full(n, plan.pu_borough_code_of(pu_borough_label), dtype=np.int64)
     if dim == "pu_zone":
         v = derived["pu"]
-        _check_range(v, 266, "pu_location_id")
+        _check_range(v, 266, "pu_location_id", mask)
         return v
     if dim == "do_zone":
         v = derived["do"]
-        _check_range(v, 266, "do_location_id")
+        _check_range(v, 266, "do_location_id", mask)
         return v
     if dim == "do_borough":
         return plan.do_borough_code[derived["do"]]
     if dim == "route":
         pu, do = derived["pu"], derived["do"]
-        _check_range(pu, 266, "pu_location_id")
-        _check_range(do, 266, "do_location_id")
+        _check_range(pu, 266, "pu_location_id", mask)
+        _check_range(do, 266, "do_location_id", mask)
         return pu * 266 + do
     if dim == "hour":
         return derived["hour"]
@@ -216,18 +232,23 @@ def _dim_codes(dim: str, cols: dict, derived: dict, plan: _Plan,
     if dim == "hour_weekday":
         return derived["hour"] * 7 + derived["weekday"]
     if dim == "payment_type":
-        v = cols["payment_type"].astype(np.int64)
-        _check_range(v, 8, "payment_type")
+        v = cols["payment_type"].astype(np.int64, copy=False)
+        _check_range(v, 8, "payment_type", mask)
         return v
     if dim == "airport":
         return np.isin(derived["pu"], plan.airports).astype(np.int64)
     raise AssertionError(f"unhandled dimension {dim}")  # spec validated
 
 
-def _check_range(values: np.ndarray, limit: int, name: str) -> None:
-    if values.size and (values.min() < 0 or values.max() >= limit):
+def _check_range(values: np.ndarray, limit: int, name: str,
+                 mask: np.ndarray | None = None) -> None:
+    # With a mask, only rows that survive the filter can reach the
+    # accumulators, so only they are validated -- a junk row the
+    # mask drops must not fail the batch.
+    v = values if mask is None else values[mask]
+    if v.size and (v.min() < 0 or v.max() >= limit):
         raise ValueError(f"{name} out of range [0, {limit}): "
-                         f"{values.min()}..{values.max()}")
+                         f"{v.min()}..{v.max()}")
 
 
 def _partial(plan: _Plan, job) -> tuple[dict, dict, int]:
@@ -255,84 +276,106 @@ def _partial(plan: _Plan, job) -> tuple[dict, dict, int]:
     sparse: dict[int, tuple[np.ndarray, np.ndarray]] = {}
     scanned = 0
 
+    # No v[idx] filter copy: the batch stays whole and the mask is
+    # applied inside the bincount calls. Counts copy only the key
+    # (key[mask]); sums zero out dropped rows with weights * mask.
+    # The old code copied EVERY column through fancy indexing.
     for n_rows, cols in storage.iter_canonical(
         path, plan.columns, POOL_BATCH_ROWS, month=month_str
     ):
         scanned += n_rows
         derived: dict = {}
         mask = _batch_mask(cols, plan, derived)
-        if mask is not None:
-            if not mask.any():
-                continue
-            idx = np.nonzero(mask)[0]
-            cols = {k: v[idx] for k, v in cols.items()}
-            derived = {k: v[idx] for k, v in derived.items()}
-        n = len(next(iter(cols.values()))) if cols else n_rows
+        if mask is not None and not mask.any():
+            continue
+        n = n_rows
         if "pu_location_id" in cols:
-            derived["pu"] = cols["pu_location_id"].astype(np.int64)
+            derived["pu"] = cols["pu_location_id"].astype(np.int64, copy=False)
         if "do_location_id" in cols:
-            derived["do"] = cols["do_location_id"].astype(np.int64)
-        if ("hour" in spec.dimensions or "weekday" in spec.dimensions
-                or "hour_weekday" in spec.dimensions) and "hour" not in derived:
-            wd, hr = kernels.weekday_and_hour(cols["pickup_datetime"])
-            derived["weekday"], derived["hour"] = wd, hr
+            derived["do"] = cols["do_location_id"].astype(np.int64, copy=False)
+        # Lazy dimensions: only compute what the spec asks. The
+        # fused kernel runs only when both hour and weekday are
+        # needed (hour_weekday); a lone "hour" never pays for
+        # weekday, and vice versa.
+        dims = spec.dimensions
+        need_hour = "hour" in dims or "hour_weekday" in dims
+        need_wd = "weekday" in dims or "hour_weekday" in dims
+        if need_hour and need_wd:
+            if "hour" not in derived or "weekday" not in derived:
+                wd, hr = kernels.weekday_and_hour(cols["pickup_datetime"])
+                derived.setdefault("weekday", wd)
+                derived.setdefault("hour", hr)
+        elif need_hour:
+            if "hour" not in derived:
+                derived["hour"] = kernels.hour_of(cols["pickup_datetime"])
+        elif need_wd:
+            if "weekday" not in derived:
+                derived["weekday"] = kernels.weekday_of(cols["pickup_datetime"])
 
         key = np.zeros(n, dtype=np.int64)
         for dim, card in zip(spec.dimensions, plan.cards):
             codes = _dim_codes(dim, cols, derived, plan, month_str,
-                               pu_borough_label, n)
+                               pu_borough_label, n, mask)
             key = key * card + codes
 
-        acc["count"] += np.bincount(key, minlength=buckets)
+        if mask is None:
+            acc["count"] += np.bincount(key, minlength=buckets)
+        else:
+            acc["count"] += np.bincount(key[mask], minlength=buckets)
+
+        def _sum(values: np.ndarray) -> np.ndarray:
+            # bincount weights for one measure column. With a mask,
+            # dropped rows get weight 0 instead of being copied out.
+            w = values.astype(np.float64, copy=False)
+            if mask is not None:
+                w = w * mask
+            return np.bincount(key, weights=w, minlength=buckets)
+
         if plan.need_fare_sum:
-            acc["fare_sum"] += np.bincount(
-                key, weights=cols["fare_amount"].astype(np.float64),
-                minlength=buckets)
+            acc["fare_sum"] += _sum(cols["fare_amount"])
         if plan.need_tip_sum:
-            acc["tip_sum"] += np.bincount(
-                key, weights=cols["tip_amount"].astype(np.float64),
-                minlength=buckets)
+            acc["tip_sum"] += _sum(cols["tip_amount"])
         if plan.need_card_sums:
             card = cols["payment_type"] == CARD_PAYMENT_TYPE
+            if mask is not None:
+                card = card & mask
             if card.any():
                 acc["card_fare_sum"] += np.bincount(
                     key[card],
-                    weights=cols["fare_amount"][card].astype(np.float64),
+                    weights=cols["fare_amount"][card].astype(np.float64, copy=False),
                     minlength=buckets)
                 acc["card_tip_sum"] += np.bincount(
                     key[card],
-                    weights=cols["tip_amount"][card].astype(np.float64),
+                    weights=cols["tip_amount"][card].astype(np.float64, copy=False),
                     minlength=buckets)
         if plan.need_total_sum:
-            acc["total_sum"] += np.bincount(
-                key, weights=cols["total_amount"].astype(np.float64),
-                minlength=buckets)
+            acc["total_sum"] += _sum(cols["total_amount"])
         if plan.need_dist_sum:
-            acc["dist_sum"] += np.bincount(
-                key, weights=cols["trip_distance"].astype(np.float64),
-                minlength=buckets)
+            acc["dist_sum"] += _sum(cols["trip_distance"])
         if plan.need_pax_sum:
-            acc["pax_sum"] += np.bincount(
-                key, weights=cols["passenger_count"].astype(np.float64),
-                minlength=buckets)
+            acc["pax_sum"] += _sum(cols["passenger_count"])
         if plan.need_sane:
             sane = _sane_mask(cols)
+            if mask is not None:
+                sane = sane & mask
             if sane.any():
                 skey = key[sane]
                 acc["sane_count"] += np.bincount(skey, minlength=buckets)
                 acc["sane_dist_sum"] += np.bincount(
                     skey,
-                    weights=cols["trip_distance"][sane].astype(np.float64),
+                    weights=cols["trip_distance"][sane].astype(np.float64, copy=False),
                     minlength=buckets)
                 acc["sane_dur_sum"] += np.bincount(
                     skey,
                     weights=_durations_s(cols)[sane].astype(np.float64),
                     minlength=buckets)
         if plan.has_percentiles:
-            fares = cols["fare_amount"].astype(np.float64)
-            ukeys, inv = np.unique(key, return_inverse=True)
+            fares = cols["fare_amount"].astype(np.float64, copy=False)
+            pkey = key if mask is None else key[mask]
+            pfares = fares if mask is None else fares[mask]
+            ukeys, inv = np.unique(pkey, return_inverse=True)
             for gi, g in enumerate(ukeys):
-                t = percentile.chunk_sparse_table(fares[inv == gi])
+                t = percentile.chunk_sparse_table(pfares[inv == gi])
                 sparse[int(g)] = percentile.merge_sparse(
                     sparse.get(int(g), _EMPTY_SPARSE), t)
     return acc, sparse, scanned

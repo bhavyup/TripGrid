@@ -1066,7 +1066,7 @@ section {
 .bnote {
   color: var(--bone-dim);
   font-size: 13.5px;
-  max-width: 1000px;
+  max-width: 1200px;
   line-height: 1.55;
 }
 
@@ -1106,6 +1106,49 @@ section {
   grid-template-columns: 1fr 1fr;
   gap: clamp(24px, 4vw, 56px);
   margin-top: 16px;
+}
+
+/* Evidence: the sixth experiment, faded and clipped mid-way
+   until View All. The mask fades it into the background so the
+   cut reads as a fade, not a hard edge. */
+.bexp-clip {
+  max-height: 190px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.bexp-viewall-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.bexp-viewall {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 11px 26px;
+  border: 1px solid var(--line);
+  color: var(--bone);
+  background: transparent;
+  cursor: pointer;
+}
+
+.bexp-viewall:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.gate-line {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--bone-dim);
 }
 
 .bchart .label {
@@ -1161,6 +1204,19 @@ section {
       transparent 10px);
 }
 
+/* Live view: the cold benchmark, drawn hatched as one segment of
+ * the same bar as the live value. Opposite diagonal to .fill.over
+ * (which marks a bar over the ceiling), dimmer bone so it reads as
+ * a reference, not a measurement. The two segments sit side by
+ * side, never overlapping: the smaller value runs first, the larger
+ * continues from where it ends. */
+.brow .fill.cold-ref {
+  background: repeating-linear-gradient(45deg,
+      var(--bone-dim) 0 2px,
+      transparent 2px,
+      transparent 8px);
+}
+
 .brow .val {
   font-family: var(--mono);
   font-size: 13px;
@@ -1174,6 +1230,14 @@ section {
   font-size: 9px;
   letter-spacing: 0.12em;
   color: var(--bone);
+  font-weight: 600;
+}
+
+.brow .val .cold-tag {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--bone-dim);
   font-weight: 600;
 }
 
