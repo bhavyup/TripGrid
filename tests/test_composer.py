@@ -29,6 +29,11 @@ GLOB_2024 = str(ROOT / "data" / "partitioned" / "2024-*" / "*" / "*.parquet")
 ZONES_CSV = str(ROOT / "data" / "raw" / "taxi_zone_lookup.csv")
 RANGE_2024 = ["2024-01", "2024-12"]
 
+pytestmark = pytest.mark.skipif(
+    not Path(ZONES_CSV).exists(),
+    reason="needs the real archive (data/partitioned/2024-* and data/raw/taxi_zone_lookup.csv)",
+)
+
 
 def _duck(sql: str):
     con = duckdb.connect()

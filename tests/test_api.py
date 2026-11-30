@@ -14,6 +14,13 @@ from api.app import app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
+INDEX = REPO_ROOT / "data" / "partitioned" / "partitions.json"
+
+pytestmark = pytest.mark.skipif(
+    not INDEX.exists(),
+    reason="needs the real archive (data/partitioned/partitions.json)",
+)
+
 
 @pytest.fixture(scope="module")
 def client():
