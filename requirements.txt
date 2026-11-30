@@ -2,6 +2,7 @@ numpy
 pandas
 pyarrow
 duckdb
+numba  # fused city_speed kernel; engine falls back to NumPy without it
 psutil
 fastapi
 uvicorn
