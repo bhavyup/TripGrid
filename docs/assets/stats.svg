@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="118" viewBox="0 0 1280 118" role="img" aria-label="TripGrid stats: 1.86 billion trips, 1680 partitions, 2048 MB ceiling, 11 presets, 3 engines">
+<rect width="1280" height="118" fill="#121110"/>
+<line x1="0" y1="0.5" x2="1280" y2="0.5" stroke="#2A2825" stroke-width="1"/>
+<line x1="0" y1="117.5" x2="1280" y2="117.5" stroke="#2A2825" stroke-width="1"/>
+<text x="128.0" y="44" font-family="'Courier New', monospace" font-size="11" letter-spacing="3" fill="#A39E8F" text-anchor="middle">TRIPS INDEXED</text>
+<text x="128.0" y="86" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#E9E3D6" text-anchor="middle">1.86B</text>
+<line x1="256.0" y1="22" x2="256.0" y2="96" stroke="#2A2825" stroke-width="1"/>
+<text x="384.0" y="44" font-family="'Courier New', monospace" font-size="11" letter-spacing="3" fill="#A39E8F" text-anchor="middle">PARTITIONS</text>
+<text x="384.0" y="86" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#E9E3D6" text-anchor="middle">1,680</text>
+<line x1="512.0" y1="22" x2="512.0" y2="96" stroke="#2A2825" stroke-width="1"/>
+<text x="640.0" y="44" font-family="'Courier New', monospace" font-size="11" letter-spacing="3" fill="#A39E8F" text-anchor="middle">MEMORY CEILING</text>
+<text x="640.0" y="86" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#FFB224" text-anchor="middle">2,048 MB</text>
+<line x1="768.0" y1="22" x2="768.0" y2="96" stroke="#2A2825" stroke-width="1"/>
+<text x="896.0" y="44" font-family="'Courier New', monospace" font-size="11" letter-spacing="3" fill="#A39E8F" text-anchor="middle">PRESET QUESTIONS</text>
+<text x="896.0" y="86" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#E9E3D6" text-anchor="middle">11</text>
+<line x1="1024.0" y1="22" x2="1024.0" y2="96" stroke="#2A2825" stroke-width="1"/>
+<text x="1152.0" y="44" font-family="'Courier New', monospace" font-size="11" letter-spacing="3" fill="#A39E8F" text-anchor="middle">ENGINES RACED</text>
+<text x="1152.0" y="86" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#E9E3D6" text-anchor="middle">03</text>
+</svg>

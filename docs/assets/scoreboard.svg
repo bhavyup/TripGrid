@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="210" viewBox="0 0 1280 210" role="img" aria-label="Evidence scoreboard: TripGrid wins 4 on time, DuckDB wins 7; memory DuckDB 6, pandas 5, TripGrid 0">
+<rect width="1280" height="210" fill="#121110"/>
+<rect x="0.5" y="0.5" width="1279" height="209" fill="none" stroke="#2A2825" stroke-width="1"/>
+<text x="48" y="44" font-family="'Courier New', monospace" font-size="12" letter-spacing="3" fill="#A39E8F">EVIDENCE · 29 NOV 2026 · NUMBA GATE · 256K BATCHES</text>
+<text x="1232" y="44" font-family="'Courier New', monospace" font-size="12" letter-spacing="2" fill="#FFB224" text-anchor="end">11 / 11 GATES PASS</text>
+<text x="48" y="98" font-family="'Courier New', monospace" font-size="12" letter-spacing="2" fill="#E9E3D6">TIME WINS</text>
+<rect x="240" y="82" width="276" height="18" fill="#FFB224"/>
+<rect x="516" y="82" width="484" height="18" fill="#E9E3D6"/>
+<text x="1020" y="97" font-family="'Courier New', monospace" font-size="12" fill="#E9E3D6">TRIPGRID 4 · DUCKDB 7</text>
+<text x="48" y="158" font-family="'Courier New', monospace" font-size="12" letter-spacing="2" fill="#E9E3D6">MEMORY WINS</text>
+<rect x="240" y="142" width="415" height="18" fill="#E9E3D6"/>
+<rect x="655" y="142" width="345" height="18" fill="#6E6A5E"/>
+<text x="1020" y="157" font-family="'Courier New', monospace" font-size="12" fill="#E9E3D6">DUCKDB 6 · PANDAS 5 · TRIPGRID 0</text>
+</svg>

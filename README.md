@@ -11,18 +11,20 @@
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.8">
 </p>
 
-TripGrid is an out-of-core analytical engine over the New York City yellow taxi archive. It holds 1.86 billion trips across 213 months, 16 GB of Parquet, and answers questions under a hard 2 GB memory ceiling on a machine where the data does not fit in RAM. It is wrapped in a full-stack product (FastAPI + React) that makes the engineering visible: every answer is checked against DuckDB before it is believed, and where DuckDB is faster, the page says so.
+<p align="center">
+  <img src="docs/assets/stats.svg" alt="1.86 billion trips indexed, 1680 partitions, 2048 MB memory ceiling, 11 preset questions, 3 engines raced" width="100%">
+</p>
 
-## The contract
+<p align="center">An out-of-core analytical engine over the New York City yellow taxi archive. It answers questions under a hard 2 GB memory ceiling on a machine where the data does not fit in RAM, and every answer is checked against DuckDB before it is believed.</p>
 
-- **Storage:** 1,680 Parquet partitions · ZSTD
-- **Kernels:** Numba + NumPy · Sparse bincount
-- **Parity gate:** 11 / 11 queries verified vs DuckDB
-- **Honesty rule:** Where DuckDB wins, the log says so
+<p align="center">
+  <img src="docs/assets/scoreboard.svg" alt="Evidence scoreboard: TripGrid wins 4 on time, DuckDB wins 7; memory DuckDB 6, pandas 5, TripGrid 0" width="100%">
+</p>
 
-## Evidence: the 11 presets, three engines, one machine
+<details>
+<summary><b>Full table: all 11 presets, three engines, one machine</b></summary>
 
-Measured 29 Nov 2026 on the same machine and the same files (Numba gate, 256K batches). Wall time per engine; every preset's answers matched DuckDB's checksum, so the gate passed for all three engines.
+Measured 29 Nov 2026 on the same machine and the same files (Numba gate, 256K batches). Wall time per engine; every preset's answers matched DuckDB's checksum, so the gate passed for all three engines. The parallel engine pays for its speed in RAM, and it never crosses the 2,048 MB ceiling (highest peak: busiest_routes at 1,679 MB).
 
 | Preset | TripGrid | DuckDB | pandas | Fastest |
 |---|---:|---:|---:|---|
@@ -38,14 +40,14 @@ Measured 29 Nov 2026 on the same machine and the same files (Numba gate, 256K ba
 | Exact fare percentiles per borough | 44.34s | 356.65s | 107.39s | TripGrid |
 | The junk audit | 62.83s | 52.99s | 319.27s | DuckDB |
 
-Time: TripGrid wins 4, DuckDB wins 7. Memory: DuckDB wins 6, pandas wins 5, TripGrid wins 0. The parallel engine pays for its speed in RAM, and it never crosses the 2,048 MB ceiling (highest peak: busiest_routes at 1,679 MB). The full method and the per-preset peaks are in [docs/benchmarks.md](docs/benchmarks.md).
+</details>
 
 ## How it works
 
-- **Partition pruning.** The archive is split into 1,680 month-by-borough Parquet files. The planner reads the manifest and opens only the partitions a query can touch.
-- **Zero-copy kernels.** Timestamps are read as int64 views, never copied; dimensions are extracted lazily (a query grouped by hour never computes weekday); filters are applied inside `np.bincount` via weights, so no intermediate filtered copy exists.
-- **A fused Numba kernel** for the flagship query (`city_speed`): one `@njit(nogil=True)` pass does the filter, the duration math, and the accumulation. It cut city_speed from 34.4s to 24.9s and past DuckDB's 35.5s.
-- **Differential verification.** Every preset is also run on DuckDB and pandas over the exact same files. The answers must match DuckDB's checksum, or the gate fails. No fast-but-wrong numbers.
+| | |
+|---|---|
+| **01 · Partition pruning**<br>The archive is split into 1,680 month-by-borough Parquet files. The planner opens only the partitions a query can touch. | **02 · Zero-copy kernels**<br>Timestamps are int64 views, never copied. Dimensions are extracted lazily, and filters run inside `np.bincount` via weights, so no intermediate filtered copy exists. |
+| **03 · Fused Numba kernel**<br>One `@njit(nogil=True)` pass does the filter, the duration math, and the accumulation for `city_speed`. It cut city_speed from 34.4s to 24.9s, past DuckDB's 35.5s. | **04 · Differential verification**<br>Every preset is also run on DuckDB and pandas over the exact same files. The answers must match DuckDB's checksum, or the gate fails. No fast-but-wrong numbers. |
 
 ## Architecture
 
@@ -115,17 +117,19 @@ TripGrid/
 └── .github/         # CI, CodeQL, Dependabot
 ```
 
-## Documentation
+## Docs
 
-- [Getting started](docs/getting-started.md): setup, dev server, first query
-- [Architecture](docs/architecture.md): how the pieces fit
-- [Engine](docs/engine.md): planner, executor, composer, kernels, ceiling
-- [Ingest](docs/ingest.md): building the 16 GB archive
-- [Benchmarks](docs/benchmarks.md): the three-engine gate, method, numbers
-- [API](docs/api.md): endpoints, jobs, SSE
-- [Deployment](docs/deployment.md): Oracle ARM, Docker, 2 GB cap
-- [Decision records](docs/decisions/): why 256K batches, why Numba, why this stack
-- [Design](docs/DESIGN.md): the original design document
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | Setup, dev server, first query |
+| [Architecture](docs/architecture.md) | How the pieces fit |
+| [Engine](docs/engine.md) | Planner, executor, composer, kernels, ceiling |
+| [Ingest](docs/ingest.md) | Building the 16 GB archive |
+| [Benchmarks](docs/benchmarks.md) | The three-engine gate, method, numbers |
+| [API](docs/api.md) | Endpoints, jobs, SSE |
+| [Deployment](docs/deployment.md) | Oracle ARM, Docker, 2 GB cap |
+| [Decision records](docs/decisions/) | Why 256K batches, why Numba, why this stack |
+| [Design](docs/DESIGN.md) | The original design document |
 
 ## Contributing
 
