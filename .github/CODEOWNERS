@@ -1,0 +1,23 @@
+# TripGrid code owners.
+# @bhavyup owns everything. A PR touching any path below requests his review.
+# Keep this file accurate: if a second maintainer takes a module, add them here.
+
+* @bhavyup
+
+# Engine: the contract lives here. Any change to the ceiling, the batch
+# size, the kernels, or the percentile logic needs his review.
+/engine/ @bhavyup
+
+# API and web console.
+/api/ @bhavyup
+/web/ @bhavyup
+
+# Ingest and benchmarks: the data path and the numbers.
+/ingest/ @bhavyup
+/bench/ @bhavyup
+
+# Docs and decisions: the record of why.
+/docs/ @bhavyup
+
+# CI, workflows, and repo configuration.
+/.github/ @bhavyup
