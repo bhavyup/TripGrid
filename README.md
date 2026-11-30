@@ -1,27 +1,26 @@
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="TripGrid — 1.86 billion trips. 2 GB memory. Zero approximation." width="100%">
+  <img src="docs/assets/hero.svg" alt="TripGrid console: 1.86 billion trips, 2 GB memory, zero approximation" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/bhavyup/TripGrid/actions/workflows/ci.yml"><img src="https://github.com/bhavyup/TripGrid/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/bhavyup/TripGrid/actions/workflows/codeql.yml"><img src="https://github.com/bhavyup/TripGrid/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <img src="https://img.shields.io/github/license/bhavyup/TripGrid" alt="License">
-  <img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white" alt="Python 3.14">
-  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white" alt="Node.js 22">
-  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.8">
+  <a href="https://github.com/bhavyup/TripGrid/actions/workflows/ci.yml"><img src="https://github.com/bhavyup/TripGrid/actions/workflows/ci.yml/badge.svg?style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/bhavyup/TripGrid/actions/workflows/codeql.yml"><img src="https://github.com/bhavyup/TripGrid/actions/workflows/codeql.yml/badge.svg?style=for-the-badge" alt="CodeQL"></a>
+  <img src="https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.14">
+  <img src="https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.8">
 </p>
 
-TripGrid is an out-of-core analytical engine over the New York City yellow taxi archive — **1.86 billion trips, 213 months, 16 GB of Parquet** — that answers questions under a hard **2 GB memory ceiling** on a machine where the data does not fit in RAM. It is wrapped in a full-stack product (FastAPI + React) that makes the engineering visible: every answer is checked against DuckDB before it is believed, and where DuckDB is faster, the page says so.
+TripGrid is an out-of-core analytical engine over the New York City yellow taxi archive. It holds 1.86 billion trips across 213 months, 16 GB of Parquet, and answers questions under a hard 2 GB memory ceiling on a machine where the data does not fit in RAM. It is wrapped in a full-stack product (FastAPI + React) that makes the engineering visible: every answer is checked against DuckDB before it is believed, and where DuckDB is faster, the page says so.
 
 ## The contract
 
-- **Storage** — 1,680 Parquet partitions · ZSTD
-- **Kernels** — Numba + NumPy · Sparse bincount
-- **Parity gate** — 11 / 11 queries verified vs DuckDB
-- **Honesty rule** — Where DuckDB wins, the log says so
+- **Storage:** 1,680 Parquet partitions · ZSTD
+- **Kernels:** Numba + NumPy · Sparse bincount
+- **Parity gate:** 11 / 11 queries verified vs DuckDB
+- **Honesty rule:** Where DuckDB wins, the log says so
 
-## Evidence — the 11 presets, three engines, one machine
+## Evidence: the 11 presets, three engines, one machine
 
 Measured 29 Nov 2026 on the same machine and the same files (Numba gate, 256K batches). Wall time per engine; every preset's answers matched DuckDB's checksum, so the gate passed for all three engines.
 
@@ -33,13 +32,13 @@ Measured 29 Nov 2026 on the same machine and the same files (Numba gate, 256K ba
 | The demand clock | 19.89s | 25.26s | 117.18s | TripGrid |
 | Busiest routes | 16.95s | 13.81s | 45.06s | DuckDB |
 | Tip behaviour | 30.84s | 24.96s | 138.33s | DuckDB |
-| Airport pickups — fare & tip by payment | 23.41s | 13.97s | 99.61s | DuckDB |
+| Airport pickups, fare and tip by payment | 23.41s | 13.97s | 99.61s | DuckDB |
 | Trips per pickup zone, per month | 15.28s | 14.01s | 44.80s | DuckDB |
-| Friday-evening Manhattan — top 20 drop-offs | 24.13s | 13.76s | 89.92s | DuckDB |
+| Friday-evening Manhattan, top 20 drop-offs | 24.13s | 13.76s | 89.92s | DuckDB |
 | Exact fare percentiles per borough | 44.34s | 356.65s | 107.39s | TripGrid |
 | The junk audit | 62.83s | 52.99s | 319.27s | DuckDB |
 
-Time: TripGrid wins 4, DuckDB wins 7. Memory: DuckDB wins 6, pandas wins 5, TripGrid wins 0 — the parallel engine pays for its speed in RAM, and it never crosses the 2,048 MB ceiling (highest peak: busiest_routes at 1,679 MB). The full method and the per-preset peaks are in [docs/benchmarks.md](docs/benchmarks.md).
+Time: TripGrid wins 4, DuckDB wins 7. Memory: DuckDB wins 6, pandas wins 5, TripGrid wins 0. The parallel engine pays for its speed in RAM, and it never crosses the 2,048 MB ceiling (highest peak: busiest_routes at 1,679 MB). The full method and the per-preset peaks are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## How it works
 
@@ -96,7 +95,7 @@ bash tests/run_dev.sh
 
 Open http://localhost:5173. The console runs the 11 presets live; Evidence shows the three-engine comparison for every run.
 
-The 16 GB archive is not in this repo. Build it with the ingest pipeline — see [docs/ingest.md](docs/ingest.md). The test suite (48 pytest tests) runs without any data:
+The 16 GB archive is not in this repo. Build it with the ingest pipeline, see [docs/ingest.md](docs/ingest.md). The test suite runs without any data: the 19 synthetic tests run everywhere, and the 29 archive-dependent tests skip cleanly when the archive is absent.
 
 ```bash
 python -m pytest tests/ -q
@@ -111,22 +110,22 @@ TripGrid/
 ├── bench/           # three-engine runners + the cold gate
 ├── ingest/          # TLC download, GPS backfill, partition manifest
 ├── web/             # React + TypeScript console
-├── tests/           # pytest suite (48 tests, no dataset needed)
+├── tests/           # pytest suite (48 tests; 19 synthetic, 29 need the archive)
 ├── docs/            # architecture, guides, decision records
 └── .github/         # CI, CodeQL, Dependabot
 ```
 
 ## Documentation
 
-- [Getting started](docs/getting-started.md) — setup, dev server, first query
-- [Architecture](docs/architecture.md) — how the pieces fit
-- [Engine](docs/engine.md) — planner, executor, composer, kernels, ceiling
-- [Ingest](docs/ingest.md) — building the 16 GB archive
-- [Benchmarks](docs/benchmarks.md) — the three-engine gate, method, numbers
-- [API](docs/api.md) — endpoints, jobs, SSE
-- [Deployment](docs/deployment.md) — Oracle ARM, Docker, 2 GB cap
-- [Decision records](docs/decisions/) — why 256K batches, why Numba, why this stack
-- [Design](docs/DESIGN.md) — the original design document
+- [Getting started](docs/getting-started.md): setup, dev server, first query
+- [Architecture](docs/architecture.md): how the pieces fit
+- [Engine](docs/engine.md): planner, executor, composer, kernels, ceiling
+- [Ingest](docs/ingest.md): building the 16 GB archive
+- [Benchmarks](docs/benchmarks.md): the three-engine gate, method, numbers
+- [API](docs/api.md): endpoints, jobs, SSE
+- [Deployment](docs/deployment.md): Oracle ARM, Docker, 2 GB cap
+- [Decision records](docs/decisions/): why 256K batches, why Numba, why this stack
+- [Design](docs/DESIGN.md): the original design document
 
 ## Contributing
 
@@ -134,7 +133,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and feature requests go thro
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ---
 
