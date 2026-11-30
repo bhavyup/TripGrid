@@ -251,7 +251,7 @@ export default function App() {
               </div>
               <div className="spec-row">
                 <span className="spec-k">Kernels</span>
-                <span className="spec-v">Vectorized NumPy · Sparse bincount</span>
+                <span className="spec-v">Numba + NumPy · Sparse bincount</span>
               </div>
               <div className="spec-row">
                 <span className="spec-k">Parity gate</span>
