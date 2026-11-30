@@ -279,6 +279,10 @@ export default function Benchmarks({ presetsCold, live, onShowLive }: Props) {
   return (
     <div>
       <div className="btabs-row">
+        <p className="bnote mode-note">
+          {mode === "cold" ? `Cold — every preset alone in a fresh process, started from zero, same files,
+          same machine. Every answer is checked against DuckDB before it is believed.` : `Live — only genuine executions land here.  DuckDB and pandas show their cold scores. Peak memory for a live run is the whole server's, and answers served from the cache don't count.`}
+        </p>
         <div className="btabs">
           <button className={mode === "cold" ? "on" : ""} onClick={() => pickMode("cold")}>
             Cold
@@ -518,10 +522,10 @@ function ColdView({
   }
   return (
     <div>
-      <p className="bnote mode-note">
+      {/* <p className="bnote mode-note">
         Cold — every preset alone in a fresh process, started from zero, same files,
         same machine. Every answer is checked against DuckDB before it is believed.
-      </p>
+      </p> */}
       <ExperimentList expanded={expanded} onExpand={onExpand} onCollapse={onCollapse}>
         {(id, i) => {
           const entry = presetsCold.presets[id];
@@ -537,9 +541,8 @@ function ColdView({
           const gate = entry.gate_vs_duckdb;
           const gateLine =
             gate && (gate.tripgrid !== undefined || gate.pandas !== undefined)
-              ? `Gate vs DuckDB — TripGrid ${gate.tripgrid ? "✓" : "✗"}${
-                  gate.pandas !== undefined ? `, pandas ${gate.pandas ? "✓" : "✗"}` : ""
-                }`
+              ? `Gate vs DuckDB — TripGrid ${gate.tripgrid ? "✓" : "✗"}${gate.pandas !== undefined ? `, pandas ${gate.pandas ? "✓" : "✗"}` : ""
+              }`
               : undefined;
           return (
             <div className="bquery" key={id}>
@@ -641,15 +644,10 @@ function LiveView({
   }
   return (
     <div>
-      <p className="bnote mode-note">
-        Live — only genuine executions land here. Peak memory for a live run is the
+      {/* <p className="bnote mode-note">
+        Live — only genuine executions land here.  DuckDB and pandas show their cold scores. Peak memory for a live run is the
         whole server&rsquo;s, and answers served from the cache don&rsquo;t count.
-        <br />
-        DuckDB and pandas show their cold scores. TripGrid&rsquo;s bar is two
-        segments on one track: solid is the live run, hatched is the cold
-        benchmark. The smaller one runs first, the larger continues from where
-        it ends, so which way the run moved reads at a glance.
-      </p>
+      </p> */}
       <ExperimentList expanded={expanded} onExpand={onExpand} onCollapse={onCollapse}>
         {(id, i) => {
           const cold = presetsCold.presets[id];

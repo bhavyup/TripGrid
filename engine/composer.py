@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from engine import kernels, percentile, planner, storage, zones
+from engine import kernels, numba_kernels, percentile, planner, storage, zones
 from engine.executor import (
     DEFAULT_CEILING_MB,
     DEFAULT_WORKERS,
@@ -101,6 +101,24 @@ class _Plan:
         self.need_pax_sum = bool(m & {"sum_passengers", "avg_passengers"})
         self.need_sane = bool(m & {"avg_duration", "avg_speed"})
         self.has_percentiles = bool(spec.percentile_measures)
+        # Numba fast path: the exact city_speed shape -- one hour
+        # dimension, avg_speed + trips only, sane filter only, no
+        # other sums, no percentiles, no extra filters. The fused
+        # kernel does the whole batch in one pass.
+        self.numba_avg_speed_hour = (
+            spec.dimensions == ["hour"]
+            and self.need_sane
+            and not (
+                self.need_fare_sum
+                or self.need_tip_sum
+                or self.need_card_sums
+                or self.need_total_sum
+                or self.need_dist_sum
+                or self.need_pax_sum
+            )
+            and not self.has_percentiles
+            and not spec.filters
+        )
 
     def pu_borough_code_of(self, partition_label: str) -> int:
         if partition_label in self.borough_code:
@@ -284,6 +302,21 @@ def _partial(plan: _Plan, job) -> tuple[dict, dict, int]:
         path, plan.columns, POOL_BATCH_ROWS, month=month_str
     ):
         scanned += n_rows
+        # Numba fast path (city_speed shape only): the fused kernel
+        # does hour + sane filter + duration + accumulation in one
+        # pass over the batch, no intermediate arrays. Falls back to
+        # the NumPy path below when numba is not installed.
+        if plan.numba_avg_speed_hour and numba_kernels.HAS_NUMBA:
+            numba_kernels.avg_speed_hour(
+                cols["pickup_datetime"].view("int64"),
+                cols["dropoff_datetime"].view("int64"),
+                cols["trip_distance"],
+                acc["count"],
+                acc["sane_count"],
+                acc["sane_dist_sum"],
+                acc["sane_dur_sum"],
+            )
+            continue
         derived: dict = {}
         mask = _batch_mask(cols, plan, derived)
         if mask is not None and not mask.any():

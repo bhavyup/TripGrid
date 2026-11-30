@@ -46,6 +46,16 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--amber);
+  text-decoration: underline;
+}
+
 ::selection {
   background: var(--amber);
   color: #121110;
@@ -216,9 +226,38 @@ a:focus-visible {
 }
 
 .hero-side {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--amber);
   padding-left: 20px;
   padding-bottom: 10px;
+}
+
+.spec-ledger {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.spec-k {
+  color: var(--bone-dim);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.spec-v {
+  color: var(--bone);
+  text-align: right;
 }
 
 .hero-side p {
@@ -986,8 +1025,7 @@ section {
 }
 
 .mode-note {
-  margin-top: -6px;
-  margin-bottom: 4px;
+  margin-top: 10px;
 }
 
 .headtags {

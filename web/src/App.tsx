@@ -202,11 +202,10 @@ export default function App() {
     : freshness.error
       ? "Freshness — the last check could not reach the city feed"
       : freshness.checked_at
-        ? `Freshness — checked ${new Date(freshness.checked_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · ${
-            freshness.updated && freshness.updated.length > 0
-              ? `${freshness.updated.length} month${freshness.updated.length > 1 ? "s" : ""} brought up to date`
-              : "archive up to date"
-          }`
+        ? `${freshness.updated && freshness.updated.length > 0
+          ? `${freshness.updated.length} month${freshness.updated.length > 1 ? "s" : ""} brought up to date`
+          : "archive up to date"
+        }`
         : null;
 
   return (
@@ -244,15 +243,25 @@ export default function App() {
             <span className="hl">zero</span> approximation.
           </h1>
           <aside className="hero-side">
-            <span className="label">What this is</span>
-            <p>
-              TripGrid answers questions over <strong>1.86 billion taxi trips</strong> —
-              every yellow-cab ride the city has published since 2009 — while never
-              holding more than <strong>2 GB in memory</strong>, a ceiling a standard
-              engine breaks on the hardest question. Every answer is{" "}
-              <strong>checked against DuckDB</strong> before it is believed, and where
-              DuckDB is faster, this page says so.
-            </p>
+            <span className="label">System contract</span>
+            <div className="spec-ledger">
+              <div className="spec-row">
+                <span className="spec-k">Storage</span>
+                <span className="spec-v">1,680 Parquet partitions · ZSTD</span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-k">Kernels</span>
+                <span className="spec-v">Vectorized NumPy · Sparse bincount</span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-k">Parity gate</span>
+                <span className="spec-v">11 / 11 queries verified vs DuckDB</span>
+              </div>
+              <div className="spec-row">
+                <span className="spec-k">Honesty rule</span>
+                <span className="spec-v">Where DuckDB wins, the log says so</span>
+              </div>
+            </div>
           </aside>
         </div>
         <div className="statstrip">
@@ -377,16 +386,9 @@ export default function App() {
       </section>
 
       <footer className="footer">
-        <span className="label">TripGrid — an engine that answers to a ceiling</span>
-        <span className="label">Data — NYC TLC Yellow Taxi trip records, public</span>
-        <span className="label">Designed & built by Bhavya Upreti — measured, not claimed</span>
-        {meta && (
-          <span className="label">
-            Archive — {(meta.archive_bytes / 1e9).toFixed(1)} GB on disk ·{" "}
-            {fmt(meta.total_rows)} trips · {meta.months[0]} → {meta.newest_month} ·
-            grows ≈ 0.5 GB a year
-          </span>
-        )}
+        {/* <span className="label">TripGrid — an engine that answers to a ceiling</span> */}
+        <span className="label">Measured not claimed</span>
+        <span className="label">Designed & built by <a href="https://github.com/bhavyup" target="_blank" rel="noopener noreferrer">Bhavya Upreti</a></span>
         {freshnessLine && <span className="label">{freshnessLine}</span>}
       </footer>
     </div>
