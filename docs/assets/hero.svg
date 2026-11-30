@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-label="TripGrid — 1.86 billion trips, 2 GB memory, zero approximation">
+  <rect width="1280" height="440" fill="#121110"/>
+  <rect x="0.5" y="0.5" width="1279" height="439" fill="none" stroke="#2A2825" stroke-width="1"/>
+
+  <!-- eyebrow -->
+  <text x="48" y="66" font-family="'Courier New', monospace" font-size="13" letter-spacing="4" fill="#A39E8F" opacity="1">
+    OUT-OF-CORE ANALYTICS ENGINE — NYC TAXI TRIPS
+    <animate attributeName="opacity" values="0;1" keyTimes="0;1" dur="0.8s" begin="0s" fill="freeze"/>
+  </text>
+
+  <!-- wordmark -->
+  <text x="48" y="172" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="108" font-weight="900" letter-spacing="2" fill="#E9E3D6" opacity="1">
+    TRIPGRID
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.2;1" dur="1s" begin="0s" fill="freeze"/>
+  </text>
+
+  <!-- tagline -->
+  <text x="48" y="222" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="29" fill="#E9E3D6" opacity="1">
+    <tspan fill="#FFB224">1.86 billion</tspan><tspan> trips. </tspan><tspan fill="#FFB224">2 GB memory</tspan><tspan>, </tspan><tspan font-family="Georgia, serif" font-style="italic">zero approximation.</tspan>
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.35;1" dur="1s" begin="0s" fill="freeze"/>
+  </text>
+
+  <!-- hairline -->
+  <line x1="48" y1="262" x2="1232" y2="262" stroke="#33302B" stroke-width="1" opacity="1">
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1s" begin="0s" fill="freeze"/>
+  </line>
+
+  <!-- bars label -->
+  <text x="48" y="300" font-family="'Courier New', monospace" font-size="12" letter-spacing="3" fill="#A39E8F" opacity="1">
+    CITY_SPEED — HOW FAST IS THE CITY? · 1.86B ROWS, ONE QUERY
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.5;1" dur="1s" begin="0s" fill="freeze"/>
+  </text>
+
+  <!-- row 1: TripGrid 24.9s -->
+  <text x="48" y="340" font-family="'Courier New', monospace" font-size="13" fill="#E9E3D6">TRIPGRID</text>
+  <rect x="170" y="328" width="113" height="14" fill="#FFB224">
+    <animate attributeName="width" values="0;113" keyTimes="0;1" dur="1.2s" begin="0s" fill="freeze"/>
+  </rect>
+  <text x="293" y="340" font-family="'Courier New', monospace" font-size="13" fill="#E9E3D6" opacity="1">24.9s
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.6;1" dur="2s" begin="0s" fill="freeze"/>
+  </text>
+  <text x="348" y="340" font-family="'Courier New', monospace" font-size="12" fill="#FFB224" opacity="1">· fastest
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.7;1" dur="2s" begin="0s" fill="freeze"/>
+  </text>
+
+  <!-- row 2: DuckDB 35.5s -->
+  <text x="48" y="372" font-family="'Courier New', monospace" font-size="13" fill="#E9E3D6">DUCKDB</text>
+  <rect x="170" y="360" width="161" height="14" fill="#E9E3D6">
+    <animate attributeName="width" values="0;0;161" keyTimes="0;0.25;1" dur="1.6s" begin="0s" fill="freeze"/>
+  </rect>
+  <text x="341" y="372" font-family="'Courier New', monospace" font-size="13" fill="#E9E3D6" opacity="1">35.5s
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.7;1" dur="2s" begin="0s" fill="freeze"/>
+  </text>
+
+  <!-- row 3: pandas 194.3s -->
+  <text x="48" y="404" font-family="'Courier New', monospace" font-size="13" fill="#E9E3D6">PANDAS</text>
+  <rect x="170" y="392" width="880" height="14" fill="#6E6A5E">
+    <animate attributeName="width" values="0;0;880" keyTimes="0;0.4;1" dur="2s" begin="0s" fill="freeze"/>
+  </rect>
+  <text x="1060" y="404" font-family="'Courier New', monospace" font-size="13" fill="#E9E3D6" opacity="1">194.3s
+    <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.85;1" dur="2s" begin="0s" fill="freeze"/>
+  </text>
+</svg>
