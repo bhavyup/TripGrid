@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/bhavyup/TripGrid/actions/workflows/ci.yml"><img src="https://github.com/bhavyup/TripGrid/actions/workflows/ci.yml/badge.svg?style=for-the-badge" alt="CI"></a>
   <a href="https://github.com/bhavyup/TripGrid/actions/workflows/codeql.yml"><img src="https://github.com/bhavyup/TripGrid/actions/workflows/codeql.yml/badge.svg?style=for-the-badge" alt="CodeQL"></a>
+  <img src="https://img.shields.io/github/license/bhavyup/TripGrid?style=for-the-badge" alt="License: MIT">
   <img src="https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.14">
   <img src="https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js 22">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19">
