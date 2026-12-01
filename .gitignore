@@ -10,3 +10,4 @@ web/node_modules/
 web/dist/
 *.tsbuildinfo
 data/partitioned_v1/
+tools/proc-manager/
