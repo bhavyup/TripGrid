@@ -1,14 +1,125 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="210" viewBox="0 0 1280 210" role="img" aria-label="Evidence scoreboard: TripGrid wins 4 on time, DuckDB wins 7; memory DuckDB 6, pandas 5, TripGrid 0">
-<rect width="1280" height="210" fill="#121110"/>
-<rect x="0.5" y="0.5" width="1279" height="209" fill="none" stroke="#2A2825" stroke-width="1"/>
-<text x="48" y="44" font-family="'Courier New', monospace" font-size="12" letter-spacing="3" fill="#A39E8F">EVIDENCE · 29 NOV 2026 · NUMBA GATE · 256K BATCHES</text>
-<text x="1232" y="44" font-family="'Courier New', monospace" font-size="12" letter-spacing="2" fill="#FFB224" text-anchor="end">11 / 11 GATES PASS</text>
-<text x="48" y="98" font-family="'Courier New', monospace" font-size="12" letter-spacing="2" fill="#E9E3D6">TIME WINS</text>
-<rect x="240" y="82" width="276" height="18" fill="#FFB224"/>
-<rect x="516" y="82" width="484" height="18" fill="#E9E3D6"/>
-<text x="1020" y="97" font-family="'Courier New', monospace" font-size="12" fill="#E9E3D6">TRIPGRID 4 · DUCKDB 7</text>
-<text x="48" y="158" font-family="'Courier New', monospace" font-size="12" letter-spacing="2" fill="#E9E3D6">MEMORY WINS</text>
-<rect x="240" y="142" width="415" height="18" fill="#E9E3D6"/>
-<rect x="655" y="142" width="345" height="18" fill="#6E6A5E"/>
-<text x="1020" y="157" font-family="'Courier New', monospace" font-size="12" fill="#E9E3D6">DUCKDB 6 · PANDAS 5 · TRIPGRID 0</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="100%" role="img" aria-label="TripGrid Benchmark Scoreboard and Optimization Progression">
+  <defs>
+    <style>
+      .bg { fill: #0B0A09; }
+      .card { fill: #12100E; stroke: #27221D; stroke-width: 1.2; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .sans { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .bone { fill: #F4EFE6; }
+      .muted { fill: #8E8579; }
+      .dim { fill: #575047; }
+      .amber { fill: #F5A623; }
+      .green { fill: #22C55E; }
+
+      @keyframes growBar {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+      .bar-anim {
+        transform-origin: left center;
+        animation: growBar 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="370" rx="14" class="bg" />
+
+  
+  <rect x="12" y="10" width="636" height="350" rx="12" class="card" />
+  <text x="36" y="42" class="mono bone" font-size="12" font-weight="700" letter-spacing="1.2">HEADLINE RACES · 1.86B ROWS COLD GATE</text>
+  <text x="530" y="42" class="mono muted" font-size="10">LOWER IS FASTER</text>
+  <line x1="36" y1="56" x2="624" y2="56" stroke="#27221D" stroke-width="1" />
+
+  
+  <text x="36" y="84" class="sans bone" font-size="13" font-weight="700">1. Exact Fare Percentiles per Borough (Sparse Bincount)</text>
+  <rect x="498" y="70" width="126" height="20" rx="4" fill="#162219" stroke="#22543D" />
+  <text x="510" y="84" class="mono green" font-size="10" font-weight="700">8.0x FASTER</text>
+
+  <text x="36" y="106" class="mono amber" font-size="11">TripGrid</text>
+  <rect x="112" y="96" width="52" height="12" rx="3" class="amber bar-anim" />
+  <text x="172" y="106" class="mono bone" font-size="11" font-weight="700">44.34s</text>
+
+  <text x="36" y="124" class="mono muted" font-size="11">DuckDB</text>
+  <rect x="112" y="114" width="420" height="12" rx="3" fill="#3B352E" class="bar-anim" />
+  <text x="540" y="124" class="mono muted" font-size="11">356.65s</text>
+
+  <text x="36" y="142" class="mono dim" font-size="11">pandas</text>
+  <rect x="112" y="132" width="126" height="12" rx="3" fill="#26221E" class="bar-anim" />
+  <text x="246" y="142" class="mono dim" font-size="11">107.39s</text>
+
+  <line x1="36" y1="158" x2="624" y2="158" stroke="#1F1B17" stroke-width="1" />
+
+  
+  <text x="36" y="182" class="sans bone" font-size="13" font-weight="700">2. Average City Speed by Hour (Fused Numba @njit)</text>
+  <rect x="498" y="168" width="126" height="20" rx="4" fill="#162219" stroke="#22543D" />
+  <text x="510" y="182" class="mono green" font-size="10" font-weight="700">1.4x FASTER</text>
+
+  <text x="36" y="204" class="mono amber" font-size="11">TripGrid</text>
+  <rect x="112" y="194" width="54" height="12" rx="3" class="amber bar-anim" />
+  <text x="174" y="204" class="mono bone" font-size="11" font-weight="700">24.95s</text>
+
+  <text x="36" y="222" class="mono muted" font-size="11">DuckDB</text>
+  <rect x="112" y="212" width="77" height="12" rx="3" fill="#3B352E" class="bar-anim" />
+  <text x="197" y="222" class="mono muted" font-size="11">35.48s</text>
+
+  <text x="36" y="240" class="mono dim" font-size="11">pandas</text>
+  <rect x="112" y="230" width="420" height="12" rx="3" fill="#26221E" class="bar-anim" />
+  <text x="540" y="240" class="mono dim" font-size="11">194.32s</text>
+
+  <line x1="36" y1="256" x2="624" y2="256" stroke="#1F1B17" stroke-width="1" />
+
+  
+  <text x="36" y="280" class="sans bone" font-size="13" font-weight="700">3. The Demand Clock (168-Bucket Radix Bincount)</text>
+  <rect x="498" y="266" width="126" height="20" rx="4" fill="#162219" stroke="#22543D" />
+  <text x="510" y="280" class="mono green" font-size="10" font-weight="700">1.3x FASTER</text>
+
+  <text x="36" y="302" class="mono amber" font-size="11">TripGrid</text>
+  <rect x="112" y="292" width="72" height="12" rx="3" class="amber bar-anim" />
+  <text x="192" y="302" class="mono bone" font-size="11" font-weight="700">19.89s</text>
+
+  <text x="36" y="320" class="mono muted" font-size="11">DuckDB</text>
+  <rect x="112" y="310" width="91" height="12" rx="3" fill="#3B352E" class="bar-anim" />
+  <text x="211" y="320" class="mono muted" font-size="11">25.26s</text>
+
+  <text x="36" y="338" class="mono dim" font-size="11">pandas</text>
+  <rect x="112" y="328" width="420" height="12" rx="3" fill="#26221E" class="bar-anim" />
+  <text x="540" y="338" class="mono dim" font-size="11">117.18s</text>
+
+  
+  <rect x="664" y="10" width="524" height="350" rx="12" class="card" />
+  <text x="688" y="42" class="mono bone" font-size="12" font-weight="700" letter-spacing="1.2">PROFILING ARC · CITY_SPEED</text>
+  <text x="1084" y="42" class="mono amber" font-size="10" font-weight="700">-46.6% TIME</text>
+  <line x1="688" y1="56" x2="1164" y2="56" stroke="#27221D" stroke-width="1" />
+
+  
+  <text x="688" y="86" class="mono muted" font-size="11">v1 · Baseline NumPy + astype copies</text>
+  <rect x="688" y="96" width="380" height="16" rx="4" fill="#2B2520" class="bar-anim" />
+  <text x="1078" y="108" class="mono muted" font-size="11">46.70s</text>
+
+  
+  <text x="688" y="138" class="mono muted" font-size="11">v2 · Zero-copy int64 views + 256K L3 batches</text>
+  <rect x="688" y="148" width="280" height="16" rx="4" fill="#52463A" class="bar-anim" />
+  <text x="978" y="160" class="mono bone" font-size="11">34.40s</text>
+
+  
+  <text x="688" y="190" class="mono amber" font-size="11" font-weight="700">v3 · Fused Numba @njit(nogil=True) kernel</text>
+  <rect x="688" y="200" width="203" height="16" rx="4" class="amber bar-anim" />
+  <text x="901" y="212" class="mono green" font-size="11" font-weight="700">24.95s (BEATS DUCKDB)</text>
+
+  
+  <line x1="688" y1="238" x2="1164" y2="238" stroke="#27221D" stroke-width="1" />
+  <text x="688" y="264" class="mono bone" font-size="11" font-weight="700" letter-spacing="1">11-PRESET GATE SUMMARY (29 NOV 2026)</text>
+
+  <rect x="688" y="278" width="148" height="62" rx="6" fill="#171411" stroke="#2D2721" />
+  <text x="700" y="298" class="mono dim" font-size="9">TIME WINS</text>
+  <text x="700" y="324" class="mono amber" font-size="18" font-weight="700">4 / 11</text>
+  <text x="774" y="324" class="mono dim" font-size="10">DUCKDB 7</text>
+
+  <rect x="848" y="278" width="152" height="62" rx="6" fill="#171411" stroke="#2D2721" />
+  <text x="860" y="298" class="mono dim" font-size="9">HIGHEST RSS PEAK</text>
+  <text x="860" y="324" class="mono bone" font-size="18" font-weight="700">1,679 MB</text>
+
+  <rect x="1012" y="278" width="152" height="62" rx="6" fill="#171411" stroke="#2D2721" />
+  <text x="1024" y="298" class="mono dim" font-size="9">CHECKSUM PARITY</text>
+  <text x="1024" y="324" class="mono green" font-size="18" font-weight="700">100%</text>
 </svg>
