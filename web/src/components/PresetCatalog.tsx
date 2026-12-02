@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { onTablistKeyDown } from "../utils/tablist";
 import type {
   BuilderCatalogue,
   PresetInfo,
@@ -112,17 +113,31 @@ export default function PresetCatalog({
       inert={running}
     >
       {/* Category filter rail */}
-      <div className="cat-rail" role="tablist" aria-label="Preset categories">
-        {PRESET_CATEGORY_TABS.map((tab) => {
+      <div className="cat-rail" role="tablist" aria-label="Preset categories" aria-controls="preset-split">
+        {PRESET_CATEGORY_TABS.map((tab, idx) => {
           const active = category === tab.id;
           return (
             <button
               key={tab.id}
+              id={`cat-tab-${tab.id}`}
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               className={`cat-tab${active ? " on" : ""}`}
               onClick={() => setCategory(tab.id)}
+              onKeyDown={(e) => {
+                if (e.target instanceof HTMLElement && e.target.getAttribute("role") !== "tab") return;
+                onTablistKeyDown(e, {
+                  index: idx,
+                  count: PRESET_CATEGORY_TABS.length,
+                  onSelect: (next) => setCategory(PRESET_CATEGORY_TABS[next].id),
+                  onFocus: (next) => {
+                    const id = `cat-tab-${PRESET_CATEGORY_TABS[next].id}`;
+                    window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+                  },
+                });
+              }}
             >
               <span>{tab.label}</span>
               <span className="cat-count">{counts[tab.id]}</span>
@@ -132,11 +147,24 @@ export default function PresetCatalog({
       </div>
 
       {/* 2-pane split: compact 2-col index matrix | active dossier */}
-      <div className="preset-split">
+      <div className="preset-split" id="preset-split" role="tabpanel" aria-labelledby={`cat-tab-${category}`}>
         <div
           className="preset-matrix"
           role="listbox"
           aria-label="Preset analytical questions"
+          onKeyDown={(e) => {
+            if (!(e.target instanceof HTMLElement) || e.target.getAttribute("role") !== "option") return;
+            const cur = visiblePresets.findIndex((p) => p.id === presetId);
+            onTablistKeyDown(e, {
+              index: cur >= 0 ? cur : 0,
+              count: visiblePresets.length,
+              onSelect: (next) => onSelectPreset(visiblePresets[next].id),
+              onFocus: (next) => {
+                const id = `pcell-${visiblePresets[next].id}`;
+                window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+              },
+            });
+          }}
         >
           {visiblePresets.map((p) => {
             const num = indexById.get(p.id) ?? 1;
@@ -145,9 +173,11 @@ export default function PresetCatalog({
             return (
               <button
                 key={p.id}
+                id={`pcell-${p.id}`}
                 type="button"
                 role="option"
                 aria-selected={isSelected}
+                tabIndex={isSelected ? 0 : -1}
                 className={`pcell${isSelected ? " active" : ""}`}
                 onClick={() => onSelectPreset(p.id)}
               >
@@ -172,6 +202,8 @@ export default function PresetCatalog({
           {visiblePresets.length % 2 === 1 && (
             <button
               type="button"
+              role="option"
+              aria-selected={false}
               className="pcell pcell-cta"
               onClick={onSwitchToBuilder}
             >
@@ -230,7 +262,7 @@ export default function PresetCatalog({
                 </div>
                 <div className="drow">
                   <span className="dkey">Scope</span>
-                  <span className="dval">Whole archive — never range-clamped</span>
+                  <span className="dval">Whole archive, never range-clamped</span>
                 </div>
                 <div className="drow">
                   <span className="dkey">Memory gate</span>
@@ -262,7 +294,7 @@ export default function PresetCatalog({
                   <span className="dval">
                     {activeFilters.length > 0
                       ? activeFilters.map((f) => `${f.label}: ${f.value}`).join(" · ")
-                      : "None — all trips in range"}
+                      : "No filters: all trips in range"}
                   </span>
                 </div>
                 <div className="drow">

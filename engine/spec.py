@@ -363,8 +363,7 @@ PRESETS: dict[str, dict] = {
     },
     "airport_payments": {
         "title": "Airport pickups — fare & tip by payment",
-        "note": "The original Q2: rides that start at an airport, "
-        "broken down by how they were paid for.",
+        "note": "Airport rides, broken down by how they were paid for.",
         "spec": {
             "range": "all",
             "measures": ["trips", "avg_fare", "tip_pct"],
@@ -374,8 +373,7 @@ PRESETS: dict[str, dict] = {
     },
     "zone_month_trips": {
         "title": "Trips per pickup zone, per month",
-        "note": "The original Q1 — the counting question the "
-        "engine was first proven on.",
+        "note": "The counting question the engine was first proven on.",
         "spec": {
             "range": "all",
             "measures": ["trips"],
@@ -384,8 +382,8 @@ PRESETS: dict[str, dict] = {
     },
     "friday_manhattan": {
         "title": "Friday-evening Manhattan — top 20 drop-offs",
-        "note": "The original Q3: rides that start in Manhattan "
-        "on a Friday between 17:00 and 23:59.",
+        "note": "Rides that start in Manhattan on a Friday "
+        "between 17:00 and 23:59.",
         "spec": {
             "range": "all",
             "measures": ["trips"],
@@ -400,8 +398,8 @@ PRESETS: dict[str, dict] = {
     },
     "fare_percentiles": {
         "title": "Exact fare percentiles per borough",
-        "note": "The original Q4 — exact p50 / p90 / p99 from "
-        "sparse fare tables, nothing sorted, nothing estimated.",
+        "note": "Exact p50 / p90 / p99 from sparse fare tables, "
+        "nothing sorted, nothing estimated.",
         "spec": {
             "range": "all",
             "measures": ["p50_fare", "p90_fare", "p99_fare", "trips"],

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   BuilderCatalogue,
   Meta,
@@ -15,7 +15,8 @@ import BuilderPanel, {
 } from "./BuilderPanel";
 import RangeGrid from "./RangeGrid";
 import SpecResults from "./SpecResults";
-import EngineTheater from "./EngineTheater";
+// Lazy-load the results-stage theater to shrink the initial bundle.
+const EngineTheater = lazy(() => import("./EngineTheater"));
 import RadialDial from "./RadialDial";
 import {
   formatCompactNumber,
@@ -101,8 +102,11 @@ export default function InstrumentConsole({
 
   useEffect(() => {
     if (running && !wasRunningRef.current && resultsStageRef.current) {
+      const reduceMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       resultsStageRef.current.scrollIntoView({
-        behavior: "smooth",
+        behavior: reduceMotion ? "auto" : "smooth",
         block: "nearest",
       });
     }
@@ -168,7 +172,7 @@ export default function InstrumentConsole({
         : "24/7 · All fares";
     const spanText = range
       ? `${range[0]} → ${range[1]}`
-      : `All ${months.length || 110} months`;
+      : `All ${months.length} months`;
     return {
       measures: mText,
       dimensions: draft.top_k ? `${dText} · Top ${draft.top_k}` : dText,
@@ -309,22 +313,46 @@ export default function InstrumentConsole({
         <div className="cmd-modes" role="tablist" aria-label="Instrument mode">
           <button
             type="button"
+            id="tab-presets"
             role="tab"
             aria-selected={mode === "presets"}
+            aria-controls="inst-deck"
+            tabIndex={mode === "presets" ? 0 : -1}
             className={mode === "presets" ? "on" : ""}
             disabled={running}
             onClick={() => onModeChange("presets")}
+            onKeyDown={(e) => {
+              if (
+                e.key === "ArrowLeft" || e.key === "ArrowRight" ||
+                e.key === "Home" || e.key === "End"
+              ) {
+                e.preventDefault();
+                onModeChange(e.key === "ArrowLeft" || e.key === "Home" ? "presets" : "builder");
+              }
+            }}
           >
             Presets
-            <span className="cmd-count">{presets.length || 11}</span>
+            <span className="cmd-count">{presets.length}</span>
           </button>
           <button
             type="button"
+            id="tab-builder"
             role="tab"
             aria-selected={mode === "builder"}
+            aria-controls="inst-deck"
+            tabIndex={mode === "builder" ? 0 : -1}
             className={mode === "builder" ? "on" : ""}
             disabled={running}
             onClick={() => onModeChange("builder")}
+            onKeyDown={(e) => {
+              if (
+                e.key === "ArrowLeft" || e.key === "ArrowRight" ||
+                e.key === "Home" || e.key === "End"
+              ) {
+                e.preventDefault();
+                onModeChange(e.key === "ArrowLeft" || e.key === "Home" ? "presets" : "builder");
+              }
+            }}
           >
             Query Builder
           </button>
@@ -375,14 +403,21 @@ export default function InstrumentConsole({
           <button
             type="button"
             className={`cmd-run${running ? " scanning" : ""}`}
-            disabled={running || gateBlocked}
+            disabled={running || gateBlocked || (mode === "presets" && !activePreset)}
+            title={
+              mode === "presets" && !activePreset
+                ? "Loading the question set…"
+                : undefined
+            }
             onClick={onRun}
           >
             {running
               ? filesTotal > 0
                 ? `Scanning ${filesDone}/${filesTotal}`
                 : "Scanning…"
-              : "Run Query"}
+              : mode === "presets" && !activePreset
+                ? "Loading…"
+                : "Run Query"}
           </button>
         </div>
       </div>
@@ -396,7 +431,13 @@ export default function InstrumentConsole({
       )}
 
       {/* ---------- 2. STRUCTURED CONTROL DECK ---------- */}
-      <div className="inst-deck" key={mode}>
+      <div
+        className="inst-deck"
+        key={mode}
+        id="inst-deck"
+        role="tabpanel"
+        aria-labelledby={mode === "presets" ? "tab-presets" : "tab-builder"}
+      >
         {mode === "presets" ? (
           <PresetCatalog
             presets={presets}
@@ -493,13 +534,13 @@ export default function InstrumentConsole({
           <div className="tstat">
             <span className="label">Wall time</span>
             <div className={`v${!running && stats ? " done" : ""}`}>
-              {animWall !== null ? `${animWall.toFixed(2)}s` : "—"}
+              {animWall !== null ? `${animWall.toFixed(2)}s` : "…"}
             </div>
           </div>
           <div className="tstat">
             <span className="label">Peak memory</span>
             <div className="v">
-              {animPeak !== null ? `${Math.round(animPeak)} MB` : "—"}
+              {animPeak !== null ? `${Math.round(animPeak)} MB` : "…"}
               <span className="tunit"> / 2,048</span>
             </div>
             <div className="gauge">
@@ -515,17 +556,17 @@ export default function InstrumentConsole({
           <div className="tstat">
             <span className="label">Rows scanned</span>
             <div className="v">
-              {animRows !== null ? fmt(Math.round(animRows)) : "—"}
+              {animRows !== null ? fmt(Math.round(animRows)) : "…"}
             </div>
           </div>
           <div className="tstat">
             <span className="label">Files read</span>
             <div className="v">
               {running
-                ? `${filesDone} / ${filesTotal || "—"}`
+                ? `${filesDone} / ${filesTotal || "…"}`
                 : stats
                   ? `${stats.files_read} / ${stats.partitions_selected}`
-                  : "—"}
+                  : "…"}
             </div>
             <div className="gauge">
               <div className="fill" style={{ width: `${scanPct}%` }} />
@@ -536,15 +577,30 @@ export default function InstrumentConsole({
             <div className="v">
               {animThroughput !== null
                 ? `${animThroughput.toFixed(1)}M /s`
-                : "—"}
+                : "…"}
             </div>
           </div>
+        </div>
+        {/* Honest system-status line (previously computed but never rendered). */}
+        <div className="runstatus" role="status" aria-live="polite" aria-atomic="true">
+          <span className="dot" aria-hidden="true" />
+          {status}
         </div>
         {status.startsWith("Failed") && (
           <div className="gate-banner" role="alert">
             <span className="gate-banner-tag">SCAN FAILED</span>
-            <span className="gate-banner-msg">{status}</span>
+            <span className="gate-banner-msg">The query did not complete. Try again, or reload the page.</span>
           </div>
+        )}
+        {/* Provenance previously computed but not rendered: cached / ceiling / pruned / gate. */}
+        {payload && !running && (
+          <p className="receipt-extras" aria-label="Run provenance">
+            {payload.cached ? "Answered from memory · no file re-read · " : ""}
+            {payload.stats.under_ceiling ? "Under ceiling · " : "CEILING BREACH · "}
+            Peak {Math.round(payload.stats.peak_rss_mb)} / {payload.stats.ceiling_mb} MB ·{" "}
+            Pruned {fmt(payload.stats.partitions_pruned)} partitions · read {fmt(payload.stats.files_read)} / {fmt(payload.stats.partitions_selected)}
+            {payload.result.gate ? ` · gate ${fmt(payload.result.gate.buckets)} / ${fmt(payload.result.gate.budget)}` : ""}
+          </p>
         )}
       </div>
 
@@ -583,6 +639,7 @@ export default function InstrumentConsole({
           </div>
 
           <div className="receipt-theater-wrap">
+            <Suspense fallback={<p className="inst-loading">Loading theater…</p>}>
             <EngineTheater
               phase={running ? "scanning" : payload ? "done" : "ready"}
               title={payload && !running ? payload.result.title : activeTitle}
@@ -599,6 +656,8 @@ export default function InstrumentConsole({
               filesTotal={
                 running ? filesTotal : payload ? payload.stats.partitions_selected : 0
               }
+              livePeak={running ? livePeak : payload ? payload.stats.peak_rss_mb : null}
+              liveRows={running ? liveRows : payload ? payload.stats.rows_scanned : null}
               payload={running ? null : payload}
               choreography={choreography}
               onRun={running || payload ? undefined : onRun}
@@ -611,6 +670,7 @@ export default function InstrumentConsole({
               }
               onRunAgain={payload && !running ? onRunAgain : undefined}
             />
+            </Suspense>
           </div>
         </div>
       </div>

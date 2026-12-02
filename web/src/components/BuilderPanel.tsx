@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { onTablistKeyDown } from "../utils/tablist";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { BuilderPetalId } from "../utils/spring";
 import type {
@@ -482,6 +483,7 @@ export default function BuilderPanel({
         <select
           id="builder-preset-select"
           className="bselect"
+          aria-label="Seed builder from preset"
           value=""
           onChange={(e) => {
             const p = presets.find((x) => x.id === e.target.value);
@@ -652,11 +654,25 @@ export default function BuilderPanel({
           {activePetal === "geography" && (
             <div className="petal-bay-grid petal-bay-geo" role="region" aria-label="Geography filters">
               <div className="petal-sub-bar">
-                <div className="geo-switch" role="tablist" aria-label="Geography filter mode">
+                <div
+                  className="geo-switch"
+                  role="tablist"
+                  aria-label="Geography filter mode"
+                  onKeyDown={(e) => {
+                    if (e.target instanceof HTMLElement && e.target.getAttribute("role") !== "tab") return;
+                    onTablistKeyDown(e, {
+                      index: geoSubTab === "boroughs" ? 0 : 1,
+                      count: 2,
+                      onSelect: (next) => setGeoSubTab(next === 0 ? "boroughs" : "zones"),
+                    });
+                  }}
+                >
                   <button
                     type="button"
+                    id="geo-tab-boroughs"
                     role="tab"
                     aria-selected={geoSubTab === "boroughs"}
+                    tabIndex={geoSubTab === "boroughs" ? 0 : -1}
                     className={geoSubTab === "boroughs" ? "on" : ""}
                     onClick={() => setGeoSubTab("boroughs")}
                   >
@@ -665,8 +681,10 @@ export default function BuilderPanel({
                   <span className="geo-switch-slash" aria-hidden="true">/</span>
                   <button
                     type="button"
+                    id="geo-tab-zones"
                     role="tab"
                     aria-selected={geoSubTab === "zones"}
+                    tabIndex={geoSubTab === "zones" ? 0 : -1}
                     className={geoSubTab === "zones" ? "on" : ""}
                     onClick={() => setGeoSubTab("zones")}
                   >
@@ -827,11 +845,24 @@ export default function BuilderPanel({
           {activePetal === "schedule" && (
             <div className="petal-bay-grid petal-bay-schedule" role="region" aria-label="Schedule and trip filters">
               <div className="petal-sub-bar">
-                <div className="sched-switch" role="tablist" aria-label="Schedule and trip parameter section">
+                <div
+                  className="sched-switch"
+                  role="tablist"
+                  aria-label="Schedule and trip parameter section"
+                  onKeyDown={(e) => {
+                    if (e.target instanceof HTMLElement && e.target.getAttribute("role") !== "tab") return;
+                    onTablistKeyDown(e, {
+                      index: schedSubTab === "clock" ? 0 : 1,
+                      count: 2,
+                      onSelect: (next) => setSchedSubTab(next === 0 ? "clock" : "bounds"),
+                    });
+                  }}
+                >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={schedSubTab === "clock"}
+                    tabIndex={schedSubTab === "clock" ? 0 : -1}
                     className={schedSubTab === "clock" ? "on" : ""}
                     onClick={() => setSchedSubTab("clock")}
                   >
@@ -842,6 +873,7 @@ export default function BuilderPanel({
                     type="button"
                     role="tab"
                     aria-selected={schedSubTab === "bounds"}
+                    tabIndex={schedSubTab === "bounds" ? 0 : -1}
                     className={schedSubTab === "bounds" ? "on" : ""}
                     onClick={() => setSchedSubTab("bounds")}
                   >
@@ -1321,18 +1353,32 @@ export default function BuilderPanel({
               (same row as in the focused bay). */}
 
           {/* 4 focused Filter Sub-Tabs */}
-          <div className="ftabs" role="tablist" aria-label="Filter categories">
-            {FILTER_TABS.map((t) => {
+          <div className="ftabs" role="tablist" aria-label="Filter categories" aria-controls="filter-pane">
+            {FILTER_TABS.map((t, idx) => {
               const cnt = countFiltersInTab(draft.filters, t.id);
               const active = filterTab === t.id;
               return (
                 <button
                   key={t.id}
+                  id={`ftab-${t.id}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   className={`ftab${active ? " on" : ""}`}
                   onClick={() => setFilterTab(t.id)}
+                  onKeyDown={(e) => {
+                    if (e.target instanceof HTMLElement && e.target.getAttribute("role") !== "tab") return;
+                    onTablistKeyDown(e, {
+                      index: idx,
+                      count: FILTER_TABS.length,
+                      onSelect: (next) => setFilterTab(FILTER_TABS[next].id),
+                      onFocus: (next) => {
+                        const id = `ftab-${FILTER_TABS[next].id}`;
+                        window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+                      },
+                    });
+                  }}
                 >
                   <span>{t.label}</span>
                   {cnt > 0 && <span className="ftab-cnt">{cnt}</span>}
@@ -1341,7 +1387,7 @@ export default function BuilderPanel({
             })}
           </div>
 
-          <div className="bbay-body">
+          <div className="bbay-body" id="filter-pane" role="tabpanel" aria-labelledby={`ftab-${filterTab}`}>
             {filterTab === "geography" && (
               <div className="fpane">
                 <div className="bgroup">
@@ -1441,11 +1487,24 @@ export default function BuilderPanel({
 
             {filterTab === "zones" && (
               <div className="fpane fpane-zones">
-                <div className="bseg zone-dir-seg" role="tablist" aria-label="Zone direction">
+                <div
+                  className="bseg zone-dir-seg"
+                  role="tablist"
+                  aria-label="Zone direction"
+                  onKeyDown={(e) => {
+                    if (e.target instanceof HTMLElement && e.target.getAttribute("role") !== "tab") return;
+                    onTablistKeyDown(e, {
+                      index: zoneDirection === "pu_zones" ? 0 : 1,
+                      count: 2,
+                      onSelect: (next) => setZoneDirection(next === 0 ? "pu_zones" : "do_zones"),
+                    });
+                  }}
+                >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={zoneDirection === "pu_zones"}
+                    tabIndex={zoneDirection === "pu_zones" ? 0 : -1}
                     className={zoneDirection === "pu_zones" ? "on" : ""}
                     onClick={() => setZoneDirection("pu_zones")}
                   >
@@ -1455,6 +1514,7 @@ export default function BuilderPanel({
                     type="button"
                     role="tab"
                     aria-selected={zoneDirection === "do_zones"}
+                    tabIndex={zoneDirection === "do_zones" ? 0 : -1}
                     className={zoneDirection === "do_zones" ? "on" : ""}
                     onClick={() => setZoneDirection("do_zones")}
                   >
@@ -1853,7 +1913,7 @@ export default function BuilderPanel({
             <span className="dval">
               {activeFilterTokens.length > 0
                 ? activeFilterTokens.map((t) => `${t.label}: ${t.value}`).join(" · ")
-                : "None — all trips in range"}
+                : "No filters: all trips in range"}
             </span>
           </div>
           <div className="drow">

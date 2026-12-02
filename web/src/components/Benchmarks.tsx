@@ -142,6 +142,8 @@ const COLD_WHY: Record<string, string> = {
  * they can't go stale. Time is compared against DuckDB, the
  * reference engine, unless DuckDB itself won. Memory names its
  * winner and TripGrid's peak, so the gap is visible. */
+const fmt = (n: number) => n.toLocaleString("en-US");
+
 function coldNote(id: string, engines: Record<string, PresetEngineRun>): string {
   const times = [
     { name: "TripGrid", t: engines.tripgrid?.wall_seconds },
@@ -159,29 +161,27 @@ function coldNote(id: string, engines: Record<string, PresetEngineRun>): string 
   const dd = times.find((e) => e.name === "DuckDB");
   const other = win.name === "DuckDB" ? times[1] : dd ?? times[1];
   const vs = other
-    ? ` — ${win.t.toFixed(2)}s against ${other.name}'s ${other.t.toFixed(2)}s`
-    : ` — ${win.t.toFixed(2)}s`;
+    ? `: ${win.t.toFixed(2)}s against ${other.name}'s ${other.t.toFixed(2)}s`
+    : `: ${win.t.toFixed(2)}s`;
   const sentences: string[] = [`__${win.name}__ wins on time${vs}.`];
   if (mems.length > 0) {
     mems.sort((a, b) => a.m - b.m);
     const memWin = mems[0];
     const tgMem = mems.find((e) => e.name === "TripGrid");
     if (memWin.name === "TripGrid") {
-      sentences.push(`On memory, __TripGrid__ wins at ${Math.round(memWin.m)} MB.`);
+      sentences.push(`On memory, __TripGrid__ wins at ${fmt(Math.round(memWin.m))} MB.`);
     } else if (tgMem) {
       sentences.push(
-        `On memory, __${memWin.name}__ wins at ${Math.round(memWin.m)} MB; TripGrid peaks at ${Math.round(tgMem.m)} MB.`,
+        `On memory, __${memWin.name}__ wins at ${fmt(Math.round(memWin.m))} MB; TripGrid peaks at ${fmt(Math.round(tgMem.m))} MB.`,
       );
     } else {
-      sentences.push(`On memory, __${memWin.name}__ wins at ${Math.round(memWin.m)} MB.`);
+      sentences.push(`On memory, __${memWin.name}__ wins at ${fmt(Math.round(memWin.m))} MB.`);
     }
   }
   const why = COLD_WHY[id];
   if (why) sentences.push(why);
   return sentences.join(" ");
 }
-
-const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** One line of note text with its inline formatting applied:
  * **bold**, *serif italic*, __underlined__. */
@@ -280,8 +280,8 @@ export default function Benchmarks({ presetsCold, live, onShowLive }: Props) {
     <div>
       <div className="btabs-row">
         <p className="bnote mode-note">
-          {mode === "cold" ? `Cold — every preset alone in a fresh process, started from zero, same files,
-          same machine. Every answer is checked against DuckDB before it is believed.` : `Live — only genuine executions land here.  DuckDB and pandas show their cold scores. Peak memory for a live run is the whole server's, and answers served from the cache don't count.`}
+          {mode === "cold" ? `Cold: every preset alone in a fresh process, started from zero, same files,
+          same machine. Every answer is checked against DuckDB before it is believed.` : `Live: only genuine executions land here. DuckDB and pandas show their cold scores. Peak memory for a live run is the whole server's, and answers served from the cache don't count.`}
         </p>
         <div className="btabs">
           <button className={mode === "cold" ? "on" : ""} onClick={() => pickMode("cold")}>
@@ -412,7 +412,7 @@ function Charts({ rows }: { rows: Row[] }) {
                   )}
                 </>
               ) : (
-                "—"
+                "n/a"
               )}
             </div>
           </div>
@@ -457,7 +457,7 @@ function Charts({ rows }: { rows: Row[] }) {
                     )}
                   </>
                 ) : (
-                  "—"
+                  "n/a"
                 )}
               </div>
             </div>
@@ -541,7 +541,7 @@ function ColdView({
           const gate = entry.gate_vs_duckdb;
           const gateLine =
             gate && (gate.tripgrid !== undefined || gate.pandas !== undefined)
-              ? `Gate vs DuckDB — TripGrid ${gate.tripgrid ? "✓" : "✗"}${gate.pandas !== undefined ? `, pandas ${gate.pandas ? "✓" : "✗"}` : ""
+              ? `Gate vs DuckDB: TripGrid ${gate.tripgrid ? "✓" : "✗"}${gate.pandas !== undefined ? `, pandas ${gate.pandas ? "✓" : "✗"}` : ""
               }`
               : undefined;
           return (
@@ -584,7 +584,7 @@ function liveNote(
   pdCold: PresetEngineRun | undefined,
 ): string {
   if (!live) {
-    return "Not run live yet — Cold time references only. Run this question in the console first.";
+    return "Not run live yet. Cold time references only. Run this question in the console first.";
   }
   if (!tgCold || !ddCold) return WHY[id] ?? "";
   const liveT = live.wall_seconds;
@@ -599,8 +599,8 @@ function liveNote(
         ? `TripGrid ran slower than its ${tgT.toFixed(2)}s cold.`
         : `TripGrid matched its ${tgT.toFixed(2)}s cold.`;
   const verdict = tgWonLive
-    ? `__TripGrid__ takes it on time — ${liveT.toFixed(2)}s live vs DuckDB's ${ddT.toFixed(2)}s cold.`
-    : `__DuckDB__ keeps it on time — ${ddT.toFixed(2)}s cold vs TripGrid's ${liveT.toFixed(2)}s live.`;
+    ? `__TripGrid__ takes it on time: ${liveT.toFixed(2)}s live vs DuckDB's ${ddT.toFixed(2)}s cold.`
+    : `__DuckDB__ keeps it on time: ${ddT.toFixed(2)}s cold vs TripGrid's ${liveT.toFixed(2)}s live.`;
   const mems = [
     { name: "TripGrid", m: live.peak_rss_mb },
     { name: "DuckDB", m: ddCold.peak_rss_mb },
@@ -610,10 +610,10 @@ function liveNote(
   const memWin = mems[0];
   const mem =
     memWin && memWin.name === "TripGrid"
-      ? `On memory, __TripGrid__ wins at ${Math.round(memWin.m)} MB live.`
+      ? `On memory, __TripGrid__ wins at ${fmt(Math.round(memWin.m))} MB live.`
       : memWin
-        ? `On memory, __${memWin.name}__ wins at ${Math.round(memWin.m)} MB; TripGrid peaks at ${Math.round(live.peak_rss_mb)} MB live.`
-        : `Memory ${Math.round(live.peak_rss_mb)} MB live vs ${Math.round(tgCold.peak_rss_mb)} MB cold.`;
+        ? `On memory, __${memWin.name}__ wins at ${fmt(Math.round(memWin.m))} MB; TripGrid peaks at ${fmt(Math.round(live.peak_rss_mb))} MB live.`
+        : `Memory ${fmt(Math.round(live.peak_rss_mb))} MB live vs ${fmt(Math.round(tgCold.peak_rss_mb))} MB cold.`;
   let reason = "";
   if (tgWonLive) {
     reason = WHY[id] ?? "";

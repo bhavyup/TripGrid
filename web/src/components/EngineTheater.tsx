@@ -18,6 +18,9 @@ interface Props {
   gateBlocked: boolean;
   filesDone: number;
   filesTotal: number;
+  /** Real live peak RSS (MB) + real rows scanned so far; null until first progress event. */
+  livePeak?: number | null;
+  liveRows?: number | null;
   payload: SpecJobPayload | null;
   choreography?: ChoreographyFrame | null;
   onRun?: () => void;
@@ -30,10 +33,10 @@ interface Props {
 const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
 const PIPELINE_STEPS = [
-  { num: "01", label: "Prune" },
-  { num: "02", label: "Analog" },
-  { num: "03", label: "Digital 8T" },
-  { num: "04", label: "Parity" },
+  { num: "01", label: "Partition" },
+  { num: "02", label: "Prune" },
+  { num: "03", label: "Compute" },
+  { num: "04", label: "Prove" },
 ];
 
 /**
@@ -54,6 +57,8 @@ export default function EngineTheater({
   gateBlocked,
   filesDone,
   filesTotal,
+  livePeak = null,
+  liveRows = null,
   payload,
   choreography,
   onRun,
@@ -64,9 +69,7 @@ export default function EngineTheater({
   const years = useMemo(() => {
     const s = new Set(months.map((m) => Number(m.slice(0, 4))));
     const arr = Array.from(s).sort((a, b) => a - b);
-    return arr.length > 0
-      ? arr
-      : [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+    return arr;
   }, [months]);
 
   const selectedMonths = useMemo(() => {
@@ -170,106 +173,37 @@ export default function EngineTheater({
   // the swap instantly, with no slide or fade.
   const reduceMotion = useReducedMotion();
 
-  // Dual-channel Analog Carrier Oscilloscope + Memory Redline
+  // Honest memory readout. No synthetic oscilloscope: we render only the
+  // ceiling line + a real measured peak (live `livePeak`, or `peak_rss_mb`
+  // once the run lands). We do NOT fabricate a memory waveform — the
+  // progress stream reports a scalar peak, not a time series.
   const memTrace = useMemo(() => {
-    const peakMb = payload?.stats.peak_rss_mb ?? (phase === "scanning" ? 360 : 310);
-    const ceiling = 2048;
-    const w = 220;
-    const h = 44;
     const ceilingY = 6;
-    const baseY = h - 5;
-    const span = baseY - ceilingY;
-    const steps = 32;
-    const activeSteps =
-      phase === "ready" || phase === "done"
-        ? steps
-        : Math.max(4, Math.round(scopePct * steps));
-
-    const primaryPts: string[] = [];
-    const carrierPts: string[] = [];
-    const carrierPhase = analogPct * Math.PI * 6;
-    const modAmp =
-      phase === "scanning"
-        ? hudAct === "mechanical"
-          ? 2.2
-          : hudAct === "analog"
-            ? 7.5
-            : 4.0
-        : phase === "ready"
-          ? 1.8
-          : 2.0;
-
-    for (let i = 0; i <= activeSteps; i++) {
-      const t = i / steps;
-      const x = t * w;
-      let mb: number;
-      if (phase === "ready") {
-        mb = 148 + Math.sin(i * 0.75) * 8;
-      } else {
-        const ramp = Math.min(1, i / 5);
-        const harmonic =
-          Math.sin(i * 1.1 + carrierPhase) * (16 + modAmp * 2) +
-          Math.cos(i * 0.55 - carrierPhase * 0.5) * 11;
-        mb = Math.max(120, peakMb * ramp + harmonic * (phase === "done" && i === steps ? 0.15 : 0.75));
-      }
-      const y = baseY - (Math.min(mb, ceiling) / ceiling) * span;
-      primaryPts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-
-      // Secondary analog carrier envelope centered at mid-band
-      const cy =
-        23 +
-        Math.sin(i * 0.85 + carrierPhase * 1.4) * modAmp +
-        Math.cos(i * 1.7 - carrierPhase) * (modAmp * 0.45);
-      carrierPts.push(`${x.toFixed(1)},${Math.max(9, Math.min(h - 4, cy)).toFixed(1)}`);
-    }
-
+    const peakMb =
+      phase === "done"
+        ? payload?.stats.peak_rss_mb ?? null
+        : phase === "scanning"
+          ? livePeak
+          : null;
     return {
-      primary: primaryPts.join(" "),
-      carrier: carrierPts.join(" "),
       ceilingY,
+      peakMb,
       peakLabel:
-        phase === "ready"
-          ? "Idle ~148 / 2,048 MB"
-          : phase === "done" && payload
-            ? `Peak ${Math.round(payload.stats.peak_rss_mb)} / 2,048 MB`
-            : `Live ~${Math.round(210 + scopePct * 155)} / 2,048 MB`,
+        peakMb != null
+          ? `${phase === "done" ? "Peak" : "Live"} ${Math.round(peakMb)} / 2,048 MB`
+          : phase === "scanning"
+            ? "Live · / 2,048 MB"
+            : "… / 2,048 MB",
     };
-  }, [phase, payload, scopePct, analogPct, hudAct]);
+  }, [phase, payload, livePeak]);
 
-  // 8-Thread Digital Kernel Synthesis Matrix (Act III)
-  const k8Threads = useMemo(() => {
-    const out: { id: string; level: number }[] = [];
-    for (let i = 0; i < 8; i++) {
-      let level = 0.14;
-      if (phase === "done") {
-        level = 1;
-      } else if (phase === "scanning") {
-        if (hudAct === "mechanical") {
-          level = Math.max(0.18, mechanicalPct * (0.25 + ((i * 7) % 5) * 0.05));
-        } else if (hudAct === "analog") {
-          const wave = 0.5 + 0.5 * Math.sin(analogPct * 10 + i * 0.9);
-          level = 0.34 + analogPct * 0.36 + wave * 0.18;
-        } else {
-          // Digital Act III surges every lane smoothly toward 100% locked
-          const stagger = Math.min(1, Math.max(0, (digitalPct - i * 0.045) / 0.62));
-          level = 0.65 + stagger * 0.35;
-        }
-      }
-      out.push({ id: `T${i}`, level: Math.min(1, Math.max(0.12, level)) });
-    }
-    return out;
-  }, [phase, hudAct, mechanicalPct, analogPct, digitalPct]);
-
-  const targetRowsEst =
-    payload?.stats.rows_scanned ??
-    gate?.rows_in_range ??
-    (isAudit ? 90_000_000 : selectedMonths.length * 3_100_000);
-  const liveRowsOdometer =
+  // Real rows scanned. No synthetic `targetRowsEst × rawProgress` odometer.
+  const rowsScanned =
     phase === "ready"
-      ? 0
+      ? null
       : phase === "done"
-        ? targetRowsEst
-        : Math.round(targetRowsEst * rawProgress);
+        ? payload?.stats.rows_scanned ?? null
+        : liveRows;
 
   // The two readouts, rendered at two sites: under the month matrix
   // until the run lands, and under the map once it does. One definition,
@@ -277,7 +211,7 @@ export default function EngineTheater({
   const carrierEl = (
     <div className="mem-scope">
       <div className="mem-scope-head">
-        <span className="theater-kicker">ANALOG CARRIER · 2 GB CEIL</span>
+        <span className="theater-kicker">MEMORY · 2 GB CEILING</span>
         <span className="mem-scope-val">{memTrace.peakLabel}</span>
       </div>
       <svg
@@ -286,6 +220,7 @@ export default function EngineTheater({
         preserveAspectRatio="none"
         aria-hidden="true"
       >
+        {/* Ceiling line only; no synthetic memory waveform is drawn. */}
         <line
           x1="0"
           y1={memTrace.ceilingY}
@@ -293,18 +228,6 @@ export default function EngineTheater({
           y2={memTrace.ceilingY}
           className="mem-ceil-line"
         />
-        {memTrace.carrier && (
-          <polyline
-            points={memTrace.carrier}
-            className="mem-carrier-wave"
-          />
-        )}
-        {memTrace.primary && (
-          <polyline
-            points={memTrace.primary}
-            className={`mem-trace${phase === "ready" ? " idle" : phase === "scanning" ? " live" : ""}`}
-          />
-        )}
       </svg>
     </div>
   );
@@ -312,29 +235,17 @@ export default function EngineTheater({
   const synthEl = (
     <div className="k8-synth">
       <div className="mem-scope-head">
-        <span className="theater-kicker">DIGITAL 8T SYNTHESIS</span>
+        <span className="theater-kicker">ROWS SCANNED</span>
         <span className="mem-scope-val mono">
-          {phase === "ready"
-            ? "8 LANES ARMED"
-            : `${formatCompactNumber(liveRowsOdometer)} ROWS`}
+          {rowsScanned != null ? `${formatCompactNumber(rowsScanned)} ROWS` : "… ROWS"}
         </span>
       </div>
+      {/* Theater shell only; no synthetic per-lane "8T" levels are rendered. */}
       <div className="k8-lanes" aria-hidden="true">
-        {k8Threads.map((t) => (
-          <div key={t.id} className="k8-lane">
-            <div className="k8-track">
-              <i
-                className={
-                  phase === "done"
-                    ? "locked"
-                    : hudAct === "digital"
-                      ? "synthesizing"
-                      : ""
-                }
-                style={{ height: `${Math.round(t.level * 100)}%` }}
-              />
-            </div>
-            <span className="k8-lbl">{t.id}</span>
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="k8-lane">
+            <div className="k8-track" />
+            <span className="k8-lbl">W{i}</span>
           </div>
         ))}
       </div>
@@ -520,7 +431,7 @@ export default function EngineTheater({
                     : gate?.ok
                       ? `${formatCompactNumber(gate.rows_in_range ?? 0)} rows · ${gate.partitions_in_range ?? 0} files`
                       : gateBlocked
-                        ? "Gate blocked — adjust recipe"
+                        ? "Gate blocked. Adjust recipe."
                         : "Ready to execute"}
                 </span>
               </div>

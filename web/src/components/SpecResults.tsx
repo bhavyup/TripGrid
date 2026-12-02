@@ -17,7 +17,7 @@ const MONTH_NAMES = [
 ];
 
 export function fmtValue(unit: string, v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v)) return "—";
+  if (v == null || Number.isNaN(v)) return "n/a";
   switch (unit) {
     case "count":
       return fmt(Math.round(v));
@@ -190,7 +190,7 @@ export default function SpecResults({ payload, catalogue }: Props) {
         className="mono"
         style={{ fontSize: 12.5, color: "var(--bone-dim)", padding: "18px 0" }}
       >
-        No trips matched — the active filters excluded every trip in this range.
+        No trips matched. The active filters excluded every trip in this range.
       </p>
     );
   }
@@ -247,7 +247,7 @@ export default function SpecResults({ payload, catalogue }: Props) {
             borderTop: "1px solid var(--line-soft)",
           }}
         >
-          Showing {ROW_CAP} of {fmt(rows.length)} rows — the full answer is
+          Showing {ROW_CAP} of {fmt(rows.length)} rows. The full answer is
           in Export CSV.
         </p>
       )}

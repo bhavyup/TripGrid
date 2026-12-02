@@ -21,10 +21,10 @@ const SHORT_PRESET_NAMES: Record<string, string> = {
   demand_clock: "Demand Clock",
   busiest_routes: "Busiest Routes",
   tip_behaviour: "Tip Behaviour",
-  airport_payments: "Airport Q2",
-  zone_month_trips: "Zones × Mo Q1",
-  friday_manhattan: "Fri Night Q3",
-  fare_percentiles: "Fares p99 Q4",
+  airport_payments: "Airport Payments",
+  zone_month_trips: "Zones × Month",
+  friday_manhattan: "Fri Night",
+  fare_percentiles: "Fares p99",
   junk_audit: "Junk Audit",
 };
 
@@ -330,6 +330,22 @@ export default function RadialDial({
               opacity: Math.max(0, 1 - morphProgress * 1.45),
               transform: `scale(${1 - morphProgress * 0.05})`,
             }}
+            onKeyDown={(e) => {
+              if (mode !== "presets" || presets.length === 0) return;
+              if (!(e.target instanceof HTMLElement) || e.target.getAttribute("role") !== "tab") return;
+              const key = e.key;
+              let next = activePresetIdx;
+              if (key === "ArrowLeft" || key === "ArrowUp") next = (activePresetIdx - 1 + presets.length) % presets.length;
+              else if (key === "ArrowRight" || key === "ArrowDown") next = (activePresetIdx + 1) % presets.length;
+              else if (key === "Home") next = 0;
+              else if (key === "End") next = presets.length - 1;
+              else return;
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectPreset(presets[next].id);
+              const id = `petal-preset-${presets[next].id}`;
+              window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+            }}
           >
             {presets.map((p, idx) => {
               const node = presetNodes[idx];
@@ -342,10 +358,12 @@ export default function RadialDial({
               return (
                 <button
                   key={p.id}
+                  id={`petal-preset-${p.id}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  tabIndex={mode === "presets" ? 0 : -1}
+                  aria-controls="radial-tabpanel"
+                  tabIndex={mode === "presets" ? (selected ? 0 : -1) : -1}
                   title={p.title}
                   className={`orb-petal${selected ? " active" : ""}`}
                   style={{
@@ -377,6 +395,24 @@ export default function RadialDial({
               opacity: Math.max(0, (morphProgress - 0.18) / 0.82),
               transform: `scale(${0.95 + morphProgress * 0.05})`,
             }}
+            onKeyDown={(e) => {
+              if (mode !== "builder") return;
+              if (!(e.target instanceof HTMLElement) || e.target.getAttribute("role") !== "tab") return;
+              const key = e.key;
+              const count = BUILDER_PETALS.length;
+              let next = activeBuilderIdx;
+              if (key === "ArrowLeft" || key === "ArrowUp") next = (activeBuilderIdx - 1 + count) % count;
+              else if (key === "ArrowRight" || key === "ArrowDown") next = (activeBuilderIdx + 1) % count;
+              else if (key === "Home") next = 0;
+              else if (key === "End") next = count - 1;
+              else return;
+              e.preventDefault();
+              e.stopPropagation();
+              const petal = BUILDER_PETALS[next];
+              onSelectPetal(petal.id);
+              const id = `petal-builder-${petal.id}`;
+              window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+            }}
           >
             {BUILDER_PETALS.map((petal, idx) => {
               const node = builderNodes[idx];
@@ -388,10 +424,12 @@ export default function RadialDial({
               return (
                 <button
                   key={petal.id}
+                  id={`petal-builder-${petal.id}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  tabIndex={mode === "builder" ? 0 : -1}
+                  aria-controls="radial-tabpanel"
+                  tabIndex={mode === "builder" ? (selected ? 0 : -1) : -1}
                   className={`orb-petal orb-petal-builder${selected ? " active" : ""}`}
                   style={{
                     transform: `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -100%)`,
@@ -421,7 +459,7 @@ export default function RadialDial({
 
           {/* Central HUD Core embraced directly inside the orbital arch */}
           <div className="hud-core-shell">
-            <div className="hud-core">{children}</div>
+            <div className="hud-core" id="radial-tabpanel" role="tabpanel">{children}</div>
           </div>
         </div>
       ) : (
@@ -431,7 +469,7 @@ export default function RadialDial({
             <div className="dial-compact-head">
               <span className="dial-collar-kicker">
                 {mode === "presets"
-                  ? `SECTOR ${String(activePresetIdx + 1).padStart(2, "0")} / ${presets.length || 11}`
+                  ? `SECTOR ${String(activePresetIdx + 1).padStart(2, "0")} / ${presets.length}`
                   : `BUILDER · ${BUILDER_PETALS[activeBuilderIdx]?.title}`}
               </span>
               <div className="dial-compact-nav">

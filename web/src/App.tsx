@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchBuilder,
   fetchLive,
@@ -24,7 +24,8 @@ import {
   type BuilderDraft,
 } from "./components/BuilderPanel";
 import InstrumentConsole from "./components/InstrumentConsole";
-import Benchmarks from "./components/Benchmarks";
+// Lazy-load below-fold Evidence to shrink the initial bundle.
+const Benchmarks = lazy(() => import("./components/Benchmarks"));
 import { useInView } from "./utils/motion";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -51,22 +52,27 @@ export default function App() {
   // report them); the console falls back to the payload stats.
   const [liveRows, setLiveRows] = useState<number | null>(null);
   const [livePeak, setLivePeak] = useState<number | null>(null);
-  const [status, setStatus] = useState("Idle — pick a question and run it");
+  const [status, setStatus] = useState("Idle. Pick a question and run it");
   const [payload, setPayload] = useState<SpecJobPayload | null>(null);
+  // Surface background-load failures instead of silently swallowing them.
+  const [loadError, setLoadError] = useState(false);
   const cacheRef = useRef(new Map<string, SpecJobPayload>());
   const methodRef = useRef<HTMLDivElement>(null);
   const methodInView = useInView(methodRef, 0.14);
 
   const refreshLive = useCallback(() => {
-    fetchLive().then(setLive).catch(() => undefined);
+    fetchLive()
+      .then(setLive)
+      .catch(() => setLoadError(true));
   }, []);
 
   useEffect(() => {
-    fetchMeta().then(setMeta).catch(() => undefined);
-    fetchZones().then(setZones).catch(() => undefined);
-    fetchPresetsCold().then(setPresetsCold).catch(() => undefined);
-    fetchPresets().then(setPresets).catch(() => undefined);
-    fetchBuilder().then(setCatalogue).catch(() => undefined);
+    const onLoadError = () => setLoadError(true);
+    fetchMeta().then(setMeta).catch(onLoadError);
+    fetchZones().then(setZones).catch(onLoadError);
+    fetchPresetsCold().then(setPresetsCold).catch(onLoadError);
+    fetchPresets().then(setPresets).catch(onLoadError);
+    fetchBuilder().then(setCatalogue).catch(onLoadError);
     refreshLive();
   }, [refreshLive]);
 
@@ -109,7 +115,10 @@ export default function App() {
         .then((g) => {
           if (alive) setGate(g);
         })
-        .catch(() => undefined);
+        // Don't keep a stale "ok" gate if pricing fails; force re-price.
+        .catch(() => {
+          if (alive) setGate(null);
+        });
     }, 180);
     return () => {
       alive = false;
@@ -127,8 +136,8 @@ export default function App() {
     setLivePeak(null);
     setStatus(
       remembered
-        ? "Answered from memory — the engine keeps recent answers"
-        : "Idle — pick a question and run it",
+        ? "Answered from memory. The engine keeps recent answers"
+        : "Idle. Pick a question and run it",
     );
   }, [signature]);
 
@@ -152,7 +161,7 @@ export default function App() {
     setFilesTotal(0);
     setLiveRows(null);
     setLivePeak(null);
-    setStatus("Reading — the engine is scanning the selected files");
+    setStatus("Reading. The engine is scanning the selected files");
     const prog = (
       done: number,
       total: number,
@@ -179,11 +188,13 @@ export default function App() {
       setFilesTotal(result.stats.partitions_selected);
       setStatus(
         result.cached
-          ? "Answered from memory — no file was re-read"
-          : `Done — ${fmt(result.stats.rows_scanned)} rows scanned in ${result.stats.wall_seconds.toFixed(2)}s`,
+          ? "Answered from memory. No file was re-read"
+          : `Done. ${fmt(result.stats.rows_scanned)} rows scanned in ${result.stats.wall_seconds.toFixed(2)}s`,
       );
     } catch (err) {
-      setStatus(`Failed — ${err instanceof Error ? err.message : String(err)}`);
+      // Keep diagnostic detail out of the user-facing status; log it.
+      console.error("TripGrid query failed:", err);
+      setStatus("Failed. The query did not complete. Try again, or reload the page.");
     } finally {
       setRunning(false);
     }
@@ -200,7 +211,7 @@ export default function App() {
   const freshnessLine = !freshness
     ? null
     : freshness.error
-      ? "Freshness — the last check could not reach the city feed"
+      ? "Freshness. The last check could not reach the city feed"
       : freshness.checked_at
         ? `${freshness.updated && freshness.updated.length > 0
           ? `${freshness.updated.length} month${freshness.updated.length > 1 ? "s" : ""} brought up to date`
@@ -210,6 +221,7 @@ export default function App() {
 
   return (
     <div className="frame">
+      <a className="skip-link" href="#main">Skip to content</a>
       {/* ---------- top bar ---------- */}
       <header className="topbar">
         <div className="brand">
@@ -221,20 +233,21 @@ export default function App() {
           <a href="#method">Method</a>
         </nav>
         <div className="topmeta">
-          NYC TLC Yellow — {meta ? `${meta.years[0]} / ${meta.years[meta.years.length - 1]}` : "2017 / 2026"}
+          {meta
+            ? `NYC TLC Yellow · ${meta.years[0]} / ${meta.years[meta.years.length - 1]}`
+            : "NYC TLC Yellow"}
         </div>
       </header>
 
+      <main id="main">
       {/* ---------- hero ---------- */}
       <div className="hero">
         <p className="label" style={{ marginBottom: 22 }}>
-          An out-of-core analytical engine — New York City taxi trips
+          Out-of-core analytics for New York City taxi trips
         </p>
         <div className="hero-grid">
           <h1 className="display">
-            1.86 <span className="amber">billion</span>
-            <br />
-            trips.
+            {meta ? (meta.total_rows / 1_000_000_000).toFixed(2) : "…"} <span className="amber">billion</span> trips.
             <br />
             <span className="serif-i">
               2 GB <span className="amber">Memory</span>,
@@ -247,7 +260,7 @@ export default function App() {
             <div className="spec-ledger">
               <div className="spec-row">
                 <span className="spec-k">Storage</span>
-                <span className="spec-v">1,680 Parquet partitions · ZSTD</span>
+                <span className="spec-v">{meta ? `${fmt(meta.partitions)} ` : ""}Parquet partitions · ZSTD</span>
               </div>
               <div className="spec-row">
                 <span className="spec-k">Kernels</span>
@@ -255,7 +268,7 @@ export default function App() {
               </div>
               <div className="spec-row">
                 <span className="spec-k">Parity gate</span>
-                <span className="spec-v">11 / 11 queries verified vs DuckDB</span>
+                <span className="spec-v">{meta ? `${fmt(meta.queries.length)} / ${fmt(meta.queries.length)}` : "…"} queries verified vs DuckDB</span>
               </div>
               <div className="spec-row">
                 <span className="spec-k">Honesty rule</span>
@@ -267,19 +280,19 @@ export default function App() {
         <div className="statstrip">
           <div className="stat">
             <span className="label">Trips indexed</span>
-            <div className="v">{meta ? fmt(meta.total_rows) : "—"}</div>
+            <div className="v">{meta ? fmt(meta.total_rows) : "…"}</div>
           </div>
           <div className="stat">
             <span className="label">Partitions</span>
-            <div className="v">{meta ? `${meta.partitions} files` : "—"}</div>
+            <div className="v">{meta ? `${fmt(meta.partitions)} files` : "…"}</div>
           </div>
           <div className="stat">
             <span className="label">Memory ceiling</span>
-            <div className="v">2,048 MB</div>
+            <div className="v">{meta ? `${fmt(meta.ceiling_mb)} MB` : "…"}</div>
           </div>
           <div className="stat">
             <span className="label">Preset questions</span>
-            <div className="v">{presets.length || 11}</div>
+            <div className="v">{presets.length}</div>
           </div>
           <div className="stat">
             <span className="label">Engines raced</span>
@@ -289,12 +302,12 @@ export default function App() {
       </div>
 
       {/* ---------- console ---------- */}
-      <section id="console">
+      <section id="console" aria-label="The Instrument">
         <div className="section-head">
           <span className="idx">01</span>
           <h2>The Instrument</h2>
           <div className="rule" />
-          <span className="tail">Ask — watch it read — believe the receipt</span>
+          <span className="tail">Ask. Watch it read. Believe the receipt.</span>
         </div>
 
         <InstrumentConsole
@@ -327,18 +340,20 @@ export default function App() {
       </section>
 
       {/* ---------- benchmarks ---------- */}
-      <section id="evidence">
+      <section id="evidence" aria-label="The Evidence">
         <div className="section-head">
           <span className="idx">02</span>
           <h2>The Evidence</h2>
           <div className="rule" />
-          <span className="tail">TripGrid vs DuckDB vs pandas — same files, same machine</span>
+          <span className="tail">TripGrid vs DuckDB vs pandas: same files, same machine</span>
         </div>
-        <Benchmarks presetsCold={presetsCold} live={live} onShowLive={refreshLive} />
+        <Suspense fallback={<p className="inst-loading">Loading evidence…</p>}>
+          <Benchmarks presetsCold={presetsCold} live={live} onShowLive={refreshLive} />
+        </Suspense>
       </section>
 
       {/* ---------- method ---------- */}
-      <section id="method">
+      <section id="method" aria-label="The Method">
         <div className="section-head">
           <span className="idx">03</span>
           <h2>The Method</h2>
@@ -347,7 +362,7 @@ export default function App() {
         </div>
         <div ref={methodRef} className={`steps steps-motion${methodInView ? " in" : ""}`}>
           <div className="step">
-            <span className="n">STEP — 01</span>
+            <span className="n" aria-hidden="true">01</span>
             <h3>Partition</h3>
             <p>
               Every month of trips the city publishes is cut into files by pickup
@@ -356,7 +371,7 @@ export default function App() {
             </p>
           </div>
           <div className="step">
-            <span className="n">STEP — 02</span>
+            <span className="n" aria-hidden="true">02</span>
             <h3>Prune</h3>
             <p>
               Before reading a single row, the planner consults only the index and crosses
@@ -365,16 +380,16 @@ export default function App() {
             </p>
           </div>
           <div className="step">
-            <span className="n">STEP — 03</span>
+            <span className="n" aria-hidden="true">03</span>
             <h3>Compute</h3>
             <p>
               Surviving files stream through counting kernels in quarter-million-row
-              batches across eight threads — group-bys as single counting passes over
+              batches across eight threads: group-bys as single counting passes over
               packed integer keys, percentiles from sparse fare tables. Exact, always.
             </p>
           </div>
           <div className="step">
-            <span className="n">STEP — 04</span>
+            <span className="n" aria-hidden="true">04</span>
             <h3>Prove</h3>
             <p>
               Every answer is re-derived by DuckDB from the same files and compared, digit
@@ -384,6 +399,14 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {loadError && (
+        <p className="gate-banner load-error" role="alert">
+          <span className="gate-banner-tag">LOAD ERROR</span>
+          <span className="gate-banner-msg">Some data could not be loaded. The interface may be incomplete. Reload the page to try again.</span>
+        </p>
+      )}
+      </main>
 
       <footer className="footer">
         {/* <span className="label">TripGrid — an engine that answers to a ceiling</span> */}

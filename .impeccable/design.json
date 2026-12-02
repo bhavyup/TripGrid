@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "title": "Design System: TripGrid",
+  "extensions": {
+    "colorMeta": {
+      "amber": {
+        "role": "primary",
+        "displayName": "Taxi Amber",
+        "canonical": "#ffb224",
+        "tonalRamp": ["#3a2a06", "#5a420e", "#7a5a14", "#9a7320", "#b88a2e", "#d6a23c", "#e8bb5e", "#f4d892"]
+      },
+      "amber-dim": {
+        "role": "primary",
+        "displayName": "Amber Dim (non-text)",
+        "canonical": "#8a6414",
+        "tonalRamp": ["#241a06", "#3a2a0e", "#523d14", "#6c501c", "#8a6414", "#a87c28", "#c49a44", "#e0bc78"]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Nocturnal Ground",
+        "canonical": "#121110",
+        "tonalRamp": ["#0b0a09", "#121110", "#1a1815", "#241f1b", "#322b24", "#4a4339", "#6b6355", "#9a9385"]
+      },
+      "ground-2": {
+        "role": "neutral",
+        "displayName": "Recessed Ground",
+        "canonical": "#171512",
+        "tonalRamp": ["#0e0d0c", "#171512", "#1f1d1a", "#2a2622", "#3a342e", "#504a42", "#6e675d", "#9a9385"]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#1a1815",
+        "tonalRamp": ["#0e0d0c", "#171512", "#1a1815", "#241f1b", "#322b24", "#4a4339", "#6b6355", "#9a9385"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#2c2925",
+        "tonalRamp": ["#171512", "#22201d", "#2c2925", "#3a342e", "#4a4339", "#6b6355", "#8a8474", "#a79e8d"]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Soft Hairline",
+        "canonical": "#22201d",
+        "tonalRamp": ["#121110", "#1a1815", "#22201d", "#2c2925", "#3a342e", "#4a4339", "#6b6355", "#8a8474"]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#e9e3d6",
+        "tonalRamp": ["#4a4339", "#6b6355", "#8a8474", "#a79e8d", "#c4bdae", "#d6d0c2", "#e9e3d6", "#f4efe4"]
+      },
+      "bone-dim": {
+        "role": "neutral",
+        "displayName": "Bone Dim",
+        "canonical": "#a79e8d",
+        "tonalRamp": ["#4a4339", "#6b6355", "#8a8474", "#9a9385", "#a79e8d", "#c4bdae", "#d6d0c2", "#e9e3d6"]
+      },
+      "bone-faint": {
+        "role": "neutral",
+        "displayName": "Bone Faint",
+        "canonical": "#8a8474",
+        "tonalRamp": ["#4a4339", "#5c564a", "#6e675d", "#7a7465", "#8a8474", "#9a9486", "#a79e8d", "#c4bdae"]
+      },
+      "on-amber": {
+        "role": "neutral",
+        "displayName": "On Amber",
+        "canonical": "#141210",
+        "tonalRamp": ["#0b0a09", "#141210", "#1f1d1a", "#2c2925", "#3a342e", "#4a4339", "#6b6355", "#8a8474"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero/display; Archivo 900 uppercase; clamp(40px,5vw,72px); below 406px clamp(30px,9.7vw,40px)." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings; Archivo 900; text-wrap:balance." },
+      "title": { "displayName": "Title", "purpose": "Preset/card titles; Archivo 700." },
+      "body": { "displayName": "Body", "purpose": "Prose; Archivo 400 15px; text-wrap:pretty." },
+      "label": { "displayName": "Label", "purpose": "Mono micro-caps >=11px; IBM Plex Mono; letterspacing." },
+      "serif": { "displayName": "Serif Accent", "purpose": "Fraunces italic for .serif-i display emphasis only." },
+      "mono": { "displayName": "Mono", "purpose": "IBM Plex Mono data/measurement; tabular-nums." }
+    },
+    "shadows": [
+      { "name": "orbital-soft", "value": "0 18px 34px -22px rgba(0,0,0,0.85)", "purpose": "Soft drop under orbital/theater panels." },
+      { "name": "orbital-lift", "value": "0 22px 30px rgba(0,0,0,0.8)", "purpose": "Lifted dp-card/orbital." },
+      { "name": "amber-glow", "value": "0 0 8px rgba(255,178,36,0.55)", "purpose": "Amber glow on active/petal." },
+      { "name": "inset-amber", "value": "inset 0 0 0 1px var(--amber)", "purpose": "Inset amber outline." },
+      { "name": "hairline-inset", "value": "0 0 0 1px var(--line)", "purpose": "Hairline inset." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4,0,0.2,1)", "purpose": "Default transition." },
+      { "name": "ease-out", "value": "cubic-bezier(0.16,1,0.3,1)", "purpose": "framer-motion exponential ease-out." },
+      { "name": "keyframes", "value": "blink,rise,hcell-flip,deckReveal,streamFlow,boroughPulse,beaconRing,heroRise,rowSlide,orbGyroRotate", "purpose": "Theater/console animations; synthetic readings removed." },
+      { "name": "reduced-motion", "value": "@media (prefers-reduced-motion: reduce)", "purpose": "Targeted disable: scroll-behavior, hcell-flip, blink, scrollIntoView; not a global 0.01ms kill." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "560px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "820px" },
+      { "name": "lg", "value": "1039px" },
+      { "name": "xl", "value": "1080px" },
+      { "name": "2xl", "value": "1180px" },
+      { "name": "container", "value": "@container" },
+      { "name": "compact-dial", "value": "1040px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Amber primary action; square; disabled/inert while running.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Run Query</button>",
+      "css": ".ds-btn-primary{background:#ffb224;color:#141210;padding:12px 24px;border:1px solid #ffb224;border-radius:0;font-family:'IBM Plex Mono',monospace;font-weight:600;cursor:pointer}.ds-btn-primary:hover{background:#ffb224;border-color:#ffb224}.ds-btn-primary:focus-visible{outline:2px solid #ffb224;outline-offset:2px}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Gate Banner",
+      "kind": "custom",
+      "refersTo": "cmd-gate",
+      "description": "Preflight memory budget meter + GATE REFUSED role=alert.",
+      "html": "<div class=\"ds-gate\" aria-live=\"polite\"><span class=\"ds-gate-k\">Gate</span><span class=\"ds-gate-v\">— / —</span></div>",
+      "css": ".ds-gate{border:1px solid #2c2925;padding:8px 12px;border-radius:0;color:#e9e3d6;font-family:'IBM Plex Mono',monospace;font-size:11px}.ds-gate.bad{border-color:#ffb224}"
+    },
+    {
+      "name": "Run Status",
+      "kind": "custom",
+      "refersTo": "runstatus",
+      "description": "Honest system-status; role=status aria-live.",
+      "html": "<div class=\"ds-runstatus\" role=\"status\" aria-live=\"polite\"><span class=\"ds-dot\" aria-hidden=\"true\"></span>Done</div>",
+      "css": ".ds-runstatus{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a79e8d}.ds-dot{display:inline-block;width:7px;height:7px;background:#ffb224;margin-right:9px;border-radius:50%}"
+    },
+    {
+      "name": "Chip / Tab",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Hairline chip/tab; square; on=amber.",
+      "html": "<button class=\"ds-chip\" type=\"button\" aria-selected=\"true\">Label</button>",
+      "css": ".ds-chip{background:#171512;color:#a79e8d;border:1px solid #2c2925;border-radius:0;padding:4px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px}.ds-chip[aria-selected=true],.ds-chip.on{border-color:#ffb224;color:#ffb224}"
+    },
+    {
+      "name": "Input / Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Dark field; hairline; label; focus-visible.",
+      "html": "<label class=\"ds-label\" for=\"x\">Label</label><input class=\"ds-input\" id=\"x\" type=\"text\">",
+      "css": ".ds-input{background:#171512;color:#e9e3d6;border:1px solid #2c2925;border-radius:0;padding:8px 12px;color-scheme:dark}.ds-input:focus-visible{outline:2px solid #ffb224;outline-offset:2px;border-color:#ffb224}.ds-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a79e8d}"
+    },
+    {
+      "name": "Switch",
+      "kind": "button",
+      "description": "role=switch aria-checked.",
+      "html": "<button class=\"ds-switch\" type=\"button\" role=\"switch\" aria-checked=\"true\" aria-label=\"Sane trips only\"></button>",
+      "css": ".ds-switch{width:28px;height:16px;border:1px solid #2c2925;border-radius:0;background:#171512}.ds-switch[aria-checked=true]{background:#ffb224;border-color:#ffb224}"
+    },
+    {
+      "name": "Partition Matrix",
+      "kind": "custom",
+      "description": "Real partition scan matrix.",
+      "html": "<div class=\"ds-pmatrix\" aria-label=\"Partition scan matrix\"></div>",
+      "css": ".ds-pmatrix{display:grid;gap:1px;background:#2c2925;border:1px solid #2c2925}.ds-pmatrix span{background:#121110;aspect-ratio:1}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Nocturnal archival grid",
+    "overview": "Swiss-editorial on warm near-black; 1px hairlines; one accent (taxi amber) for meaning; measured, honest, no fast-but-wrong. Operate console scanability over expression. Real NYC TLC partitioned Parquet, hard 2 GB ceiling, DuckDB parity.",
+    "keyCharacteristics": [
+      "Nocturnal warm near-black + bone + hairlines",
+      "One amber accent for meaning only",
+      ">=11px floor; text-wrap balance/pretty; WCAG AA contrast",
+      "Honest status + provenance; no synthetic readings",
+      "ARIA keyboard + aria-live + skip link + main; targeted prefers-reduced-motion",
+      "Keep-theater honest instrument; Partition->Prune->Compute->Prove"
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "Single accent --amber for meaning only; no second hue.", "section": "colors" },
+      { "name": "The Hairline Rule", "body": "1px hairline structure, not boxes.", "section": "colors" },
+      { "name": "The Contrast Rule", "body": "Normal text >=4.5:1; large >=3:1; non-text >=3:1; --bone-faint #8a8474; don't rely on color alone.", "section": "colors" },
+      { "name": "The Floor Rule", "body": "Functional text >=11px; undersized-ui-text clean.", "section": "typography" },
+      { "name": "The Wrap Rule", "body": "text-wrap balance headings; pretty body.", "section": "typography" },
+      { "name": "The Hairline-First Rule", "body": "Prefer hairline + tonal layer; shadow selective (recorded drift vs stated no-shadow rule).", "section": "elevation" },
+      { "name": "The Honesty Rule", "body": "No synthetic readings; measured not claimed; no invented data.", "section": "components" }
+    ],
+    "dos": [
+      "Do use --amber only for meaning; #141210 on-amber.",
+      "Do keep 1px hairline --line on warm near-black dark.",
+      "Do keep functional text >=11px + text-wrap.",
+      "Do keep WCAG AA; --bone-faint #8a8474.",
+      "Do keep honest status/provenance; no synthetic; aria-live; role=alert.",
+      "Do keep prefers-reduced-motion.",
+      "Do preserve docs/DESIGN.md separately; real verified numbers.",
+      "Do implement role=tablist + role=tabpanel keyboard; aria-hidden."
+    ],
+    "donts": [
+      "Don't invent hue/identity or data/benchmarks; don't rely on color alone.",
+      "Don't silently overwrite docs/DESIGN.md.",
+      "Don't say No code written yet / Ninety Million / Q1-Q4 / 8T / ANALOG; real 1.86 billion; Partition->Prune->Compute->Prove.",
+      "Don't ship synthetic instrumentation (memTrace,k8Threads,liveRowsOdometer,PARITY LOCK).",
+      "Don't use opacity to fake contrast.",
+      "Don't nest cards."
+    ]
+  }
+}

@@ -195,7 +195,7 @@ const PRESETS = [
   {
     id: "airport_payments",
     title: "Airport pickups — fare & tip by payment",
-    note: "The original Q2: rides that start at an airport, broken down by how they were paid for.",
+    note: "Airport rides, broken down by how they were paid for.",
     kind: "spec",
     spec: {
       range: "all",
@@ -207,7 +207,7 @@ const PRESETS = [
   {
     id: "zone_month_trips",
     title: "Trips per pickup zone, per month",
-    note: "The original Q1 — the counting question the engine was first proven on.",
+    note: "The counting question the engine was first proven on.",
     kind: "spec",
     spec: {
       range: "all",
@@ -219,7 +219,7 @@ const PRESETS = [
   {
     id: "friday_manhattan",
     title: "Friday-evening Manhattan — top 20 drop-offs",
-    note: "The original Q3: rides that start in Manhattan on a Friday between 17:00 and 23:59.",
+    note: "Rides that start in Manhattan on a Friday between 17:00 and 23:59.",
     kind: "spec",
     spec: {
       range: "all",
@@ -236,7 +236,7 @@ const PRESETS = [
   {
     id: "fare_percentiles",
     title: "Exact fare percentiles per borough",
-    note: "The original Q4 — exact p50 / p90 / p99 from sparse fare tables, nothing sorted, nothing estimated.",
+    note: "Exact p50 / p90 / p99 from sparse fare tables, nothing sorted, nothing estimated.",
     kind: "spec",
     spec: {
       range: "all",
